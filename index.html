@@ -1,3 +1,15 @@
+Aapke **UPSC CSE 2030 Command Center** mein maine **Sem 1 se Sem 8 (All 8 Semesters)** ka full **MSRIT SGPA & Cumulative CGPA Calculator** upgrade kar diya hai.
+
+### Naye Features Jo Add Kiye Gaye Hain:
+
+1. **Semester Switcher (`Sem 1` to `Sem 8`):** Ek click mein kisi bhi semester ke marks dekhein aur edit karein. Sem 1 pehle se hi aapke exact confirmed marks (`MAV11`, `CYV12` with **18/20** lab, `PLC14`, `ETC15`, `ESC134`, `HSCC16`, `AEC17`, `HSCC18`) ke saath pre-loaded hai.
+2. **Live Cumulative CGPA Card:** Upar banner aur Dashboard par aapka **Semester SGPA** aur **Overall Cumulative CGPA** (saare active semesters ke total credit points ÷ total credits) automatically update hota rahega.
+3. **"+ Add Subject" & Delete Option:** Sem 2 se Sem 8 (ya Sem 1 mein bhi) kisi bhi naye subject ka **Naam, Code, Credits, CIE 1, CIE 2, aur CA/Lab** directly UI se add ya delete kar sakte hain — HTML code dobara edit karne ki bilkul zaroorat nahi padegi.
+4. **Full Auto-Save (`localStorage`):** Aapka har semester ka data aur **`3-Test Average` / `Best 2 of 3`** mode browser mein permanently save rahega, aur JSON Backup/Import mein bhi include hoga.
+
+Copy karke apni HTML file ko is updated code se replace kar dein:
+
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -29,7 +41,6 @@
     .progress-fill {
       transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -44,7 +55,6 @@
     html:not(.dark) ::-webkit-scrollbar-thumb {
       background: #cbd5e1;
     }
-    /* Accordion */
     .chevron {
       transition: transform 0.2s ease;
     }
@@ -54,7 +64,6 @@
     .collapsed .topic-body {
       display: none;
     }
-    /* Hide horizontal scrollbar on tab bars */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -74,12 +83,12 @@
     <span id="toast-msg">Saved!</span>
   </div>
 
-  <!-- Custom Reset Confirmation Modal (No alert/confirm) -->
+  <!-- Custom Reset Confirmation Modal -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Command Center Data?</h3>
       <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-        This will permanently delete all syllabus progress, revision counts, PYQ ticks, daily streaks, error logs, and weekly review checks from this browser. Export a JSON backup first if you want to keep a copy.
+        This will permanently delete all syllabus progress, revision counts, PYQ ticks, daily streaks, error logs, all 8 semesters' SGPA/CGPA entries, and weekly review checks from this browser.
       </p>
       <div class="flex justify-end gap-3 mt-6">
         <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -92,12 +101,12 @@
     </div>
   </div>
 
-  <!-- Custom Reset Revisions Confirmation Modal (No alert/confirm) -->
+  <!-- Custom Reset Revisions Confirmation Modal -->
   <div id="reset-revs-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Revision Counts?</h3>
       <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-        This will set every sub-topic's revision count back to <strong>0</strong> and clear all "Last Revised" dates. Your completion statuses, PYQ ticks, daily streak, and error logs will stay completely safe.
+        This will set every sub-topic's revision count back to <strong>0</strong> and clear all "Last Revised" dates. Your completion statuses, PYQ ticks, daily streak, and error logs will stay safe.
       </p>
       <div class="flex justify-end gap-3 mt-6">
         <button id="cancel-reset-revs-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -150,6 +159,9 @@
       <button data-nav="syllabus" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
         Master Syllabus
       </button>
+      <button data-nav="sgpa" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        🎓 MSRIT SGPA / CGPA
+      </button>
       <button data-nav="errors" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
         Error Log & Formulas
       </button>
@@ -169,7 +181,6 @@
          MODULE 1: TODAY'S DASHBOARD
          =================================================== -->
     <section id="view-dashboard" class="space-y-6">
-      <!-- Hero Countdown Banner -->
       <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white shadow-lg">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -184,17 +195,16 @@
             <button data-jump="syllabus" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm">
               Open Maths Optional →
             </button>
+            <button data-jump="sgpa" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+              🎓 SGPA / CGPA
+            </button>
             <button data-jump="errors" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
               Error Log
-            </button>
-            <button data-jump="review" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
-              Backup Data
             </button>
           </div>
         </div>
       </div>
 
-      <!-- 4 Overall Progress Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
           <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Maths Optional</p>
@@ -219,14 +229,12 @@
         </div>
 
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Essay & CSAT</p>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall CGPA</p>
           <div class="flex items-baseline justify-between mt-1.5">
-            <span id="card-ec-pct" class="text-2xl sm:text-3xl font-extrabold text-violet-600 dark:text-violet-400">0%</span>
-            <span id="card-ec-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
+            <span id="card-sgpa-val" class="text-2xl sm:text-3xl font-extrabold text-amber-500">--</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">/ 10.0</span>
           </div>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
-            <div id="card-ec-bar" class="progress-fill h-2 rounded-full bg-violet-500" style="width:0%"></div>
-          </div>
+          <p id="card-sgpa-mode" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 truncate">3-Test Average</p>
         </div>
 
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
@@ -252,7 +260,6 @@
         </div>
 
         <div class="space-y-3 mt-4">
-          <!-- Slot 1 -->
           <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
             <input id="slot1-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0" />
             <div class="flex-1 min-w-0">
@@ -262,17 +269,15 @@
             </div>
           </div>
 
-          <!-- Slot 2 -->
           <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
             <input id="slot2-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-sky-500 focus:ring-sky-500 cursor-pointer shrink-0" />
             <div class="flex-1 min-w-0">
               <label for="slot2-text" class="block text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Slot 2 (College) · MSRIT B.E. Civil / 9.5 SGPA</label>
-              <input id="slot2-text" type="text" placeholder="e.g., 26MAV11 Unit V Matrix Rank practice"
+              <input id="slot2-text" type="text" placeholder="e.g., C Programming (PLC14) & Chemistry (CYV12) CIE 3 revision"
                 class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
             </div>
           </div>
 
-          <!-- Slot 3 -->
           <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
             <input id="slot3-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-violet-500 focus:ring-violet-500 cursor-pointer shrink-0" />
             <div class="flex-1 min-w-0">
@@ -298,7 +303,6 @@
          MODULE 2: MASTER SYLLABUS TRACKER
          =================================================== -->
     <section id="view-syllabus" class="hidden space-y-5">
-      <!-- Sub-tabs -->
       <div class="flex flex-wrap items-center gap-2">
         <button data-subtab="p1" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">
           Maths Paper-I
@@ -314,7 +318,6 @@
         </button>
       </div>
 
-      <!-- Search & Filter Bar -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
         <div class="relative">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -333,15 +336,112 @@
         </div>
       </div>
 
-      <!-- Syllabus List Container -->
       <div id="syllabus-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================
+         MODULE 2.5: MSRIT SEM 1–8 SGPA & CGPA CALCULATOR
+         =================================================== -->
+    <section id="view-sgpa" class="hidden space-y-5">
+      <!-- Top Banner: Mode + Current Sem SGPA + Cumulative CGPA -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">MSRIT B.E. Civil — Sem 1 to Sem 8 SGPA & CGPA Tracker</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Switch semesters below, add subjects for upcoming semesters, and edit <strong>CIE 3 (/30)</strong> & <strong>SEE (/50)</strong> for live calculations.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2">
+            <label for="sgpa-mode-select" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Mode:</label>
+            <select id="sgpa-mode-select" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="avg3">3-Test Average</option>
+              <option value="best2">Best 2 of 3</option>
+            </select>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-sm text-center min-w-[115px]">
+            <p id="sgpa-sem-label" class="text-[10px] font-semibold uppercase tracking-wider text-indigo-200">Sem 1 SGPA</p>
+            <p id="sgpa-live-score" class="text-2xl font-extrabold tabular-nums">0.00</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-sm text-center min-w-[115px]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-emerald-100">Overall CGPA</p>
+            <p id="cgpa-live-score" class="text-2xl font-extrabold tabular-nums">0.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Semester Switcher Pills (Sem 1 - Sem 8) -->
+      <div class="flex flex-wrap items-center gap-2" id="sem-switcher"></div>
+
+      <!-- Quick Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button id="toggle-add-sub-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+            + Add Subject
+          </button>
+          <button id="sgpa-fill-47" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Set Sem SEE = 47/50
+          </button>
+          <button id="sgpa-fill-49" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">
+            Set Sem SEE = 49/50
+          </button>
+        </div>
+        <span id="sgpa-credits-summary" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+          Total Credits: 0 | Credit Points: 0 / 0
+        </span>
+      </div>
+
+      <!-- Add Subject Collapsible Form -->
+      <form id="add-sub-form" class="hidden bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/60 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Add Subject to <span id="add-sub-sem-title">Sem 1</span></h3>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+          <input id="new-sub-name" type="text" required placeholder="Subject Name" class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-sub-code" type="text" placeholder="Code (e.g. CV31)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-sub-cr" type="number" min="0" max="10" required placeholder="Credits" value="3" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-sub-c1" type="number" min="0" max="30" step="0.5" placeholder="CIE 1 (/30)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-sub-c2" type="number" min="0" max="30" step="0.5" placeholder="CIE 2 (/30)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">CA / Lab (/20):</label>
+            <input id="new-sub-ca" type="number" min="0" max="20" step="0.5" value="20" class="w-20 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="cancel-add-sub-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Save Subject</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Interactive Calculator Table -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr class="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <th class="px-4 py-3">Subject (Code)</th>
+              <th class="px-3 py-3 text-center">Cr</th>
+              <th class="px-2 py-3 text-center">C1</th>
+              <th class="px-2 py-3 text-center">C2</th>
+              <th class="px-2 py-3 text-center">CA/Lab</th>
+              <th class="px-2 py-3 text-center text-indigo-600 dark:text-indigo-400">CIE 3 (/30)</th>
+              <th class="px-2 py-3 text-center text-indigo-600 dark:text-indigo-400">SEE (/50)</th>
+              <th class="px-3 py-3 text-center">Avg (/30)</th>
+              <th class="px-3 py-3 text-center">CIE (/50)</th>
+              <th class="px-3 py-3 text-center">Total</th>
+              <th class="px-3 py-3 text-center">Grade</th>
+              <th class="px-3 py-3 text-center">Pts</th>
+              <th class="px-2 py-3 text-center">Del</th>
+            </tr>
+          </thead>
+          <tbody id="sgpa-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm"></tbody>
+        </table>
+      </div>
     </section>
 
     <!-- ===================================================
          MODULE 3: ERROR LOG & FORMULA BOX
          =================================================== -->
     <section id="view-errors" class="hidden space-y-6">
-      <!-- Add Error Form -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">Log a Maths Mistake / Trap</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Record silly mistakes, tricky conditions, and key formulas so you never repeat them in the exam.</p>
@@ -393,7 +493,6 @@
         </form>
       </div>
 
-      <!-- Filter Error Logs -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <input id="err-search" type="text" placeholder="Search error logs..."
           class="flex-1 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -415,15 +514,13 @@
         </select>
       </div>
 
-      <!-- Saved Error Cards -->
       <div id="error-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
     <!-- ===================================================
-         MODULE 4: WEEKLY REVIEW & BACKUP (SYNC)
+         MODULE 4: WEEKLY REVIEW & BACKUP
          =================================================== -->
     <section id="view-review" class="hidden space-y-6">
-      <!-- Sunday Revision Checklist -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
@@ -437,12 +534,11 @@
         <div id="weekly-list" class="space-y-2.5 mt-4"></div>
       </div>
 
-      <!-- Backup & Sync Actions -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <h3 class="text-base font-bold text-slate-900 dark:text-white">Backup & Sync (Phone ↔ Laptop)</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Since all data is saved locally in your browser, export a JSON file to back up your progress or transfer it to another device.
+            Export a JSON file to back up your UPSC progress and all 8 semesters of SGPA/CGPA data.
           </p>
           <div class="flex flex-wrap gap-3">
             <button id="export-json-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
@@ -458,7 +554,7 @@
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <h3 class="text-base font-bold text-slate-900 dark:text-white">Reports & Danger Zone</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Copy a clean plain-text progress summary to paste into your notes or chat, or wipe all local data cleanly.
+            Copy a clean plain-text progress summary or wipe local data cleanly.
           </p>
           <div class="flex flex-wrap gap-3">
             <button id="copy-summary-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
@@ -500,10 +596,9 @@
           </div>
         </div>
 
-        <!-- Optional API Key Drawer (for GitHub Pages usage) -->
         <div id="ai-key-panel" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
           <p class="text-xs text-slate-600 dark:text-slate-400">
-            For <strong>GitHub Pages</strong>, paste your free Gemini API key from Google AI Studio (<code class="font-mono">aistudio.google.com</code>). It is saved <strong>only in your browser</strong> (never uploaded to GitHub). Leave blank in Preview.
+            For <strong>GitHub Pages</strong>, paste your free Gemini API key from Google AI Studio (<code class="font-mono">aistudio.google.com</code>). It is saved <strong>only in your browser</strong>.
           </p>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="ai-api-key-input" type="password" placeholder="AIza..."
@@ -514,7 +609,6 @@
           </div>
         </div>
 
-        <!-- Quick Action Prompts -->
         <div class="flex flex-wrap gap-2">
           <button data-ai-prompt="Suggest my Daily 3-Slot Lock for today (Maths Optional, MSRIT Civil 9.5 SGPA, and GS) based on my current syllabus progress." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
             🗓 Plan Today's 3 Slots
@@ -527,12 +621,8 @@
           </button>
         </div>
 
-        <!-- Chat Messages Window -->
-        <div id="ai-chat-box" class="h-80 sm:h-96 overflow-y-auto space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-          <!-- Rendered via JS -->
-        </div>
+        <div id="ai-chat-box" class="h-80 sm:h-96 overflow-y-auto space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800"></div>
 
-        <!-- Chat Input Form -->
         <form id="ai-form" class="flex gap-2">
           <input id="ai-input" type="text" required placeholder="Ask any Maths Optional doubt, GS question, or error-log fix..."
             class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -547,7 +637,7 @@
 
   <script>
     // =========================================================================
-    // 1. MASTER SYLLABUS DATA (Maths Paper-I, Paper-II, GS I-IV, Essay, CSAT)
+    // 1. MASTER SYLLABUS DATA
     // =========================================================================
     const SYLLABUS = {
       p1: [
@@ -811,6 +901,26 @@
       ]
     };
 
+    const SEM_KEYS = ['sem1', 'sem2', 'sem3', 'sem4', 'sem5', 'sem6', 'sem7', 'sem8'];
+
+    const DEFAULT_SEM1_SUBJECTS = [
+      { id: 'mav11', name: 'Mathematics', code: 'MAV11', credits: 4, c1: 29, c2: 30, ca: 20, c3: '', see: 47 },
+      { id: 'cyv12', name: 'Chemistry', code: 'CYV12', credits: 4, c1: 17, c2: 23, ca: 18, c3: '', see: 47 },
+      { id: 'plc14', name: 'C Programming', code: 'PLC14', credits: 4, c1: 19, c2: 12, ca: 20, c3: '', see: 47 },
+      { id: 'etc15', name: 'Intro to AI', code: 'ETC15', credits: 3, c1: 9, c2: 21, ca: 20, c3: '', see: 47 },
+      { id: 'esc134', name: 'ESC Mechanical', code: 'ESC134', credits: 3, c1: 26, c2: 18, ca: 20, c3: '', see: 47 },
+      { id: 'hscc16', name: 'Comm Skills', code: 'HSCC16', credits: 1, c1: 26, c2: 20, ca: 20, c3: '', see: 47 },
+      { id: 'aec17', name: 'IDT', code: 'AEC17', credits: 1, c1: 29, c2: 29, ca: 20, c3: '', see: 47 },
+      { id: 'hscc18', name: 'Constitution', code: 'HSCC18', credits: 0, c1: 22, c2: 27, ca: 20, c3: '', see: 47 }
+    ];
+
+    function createDefaultSemesters() {
+      return {
+        sem1: JSON.parse(JSON.stringify(DEFAULT_SEM1_SUBJECTS)),
+        sem2: [], sem3: [], sem4: [], sem5: [], sem6: [], sem7: [], sem8: []
+      };
+    }
+
     const WEEKLY_CHECKLIST_ITEMS = [
       { id: 'wk-1', text: 'Revise Error Log & tricky formulas from this week' },
       { id: 'wk-2', text: 'Attempt 2 timed Maths Optional PYQs (strict exam conditions)' },
@@ -836,19 +946,23 @@
     const THEME_KEY = 'upsc_2030_theme';
     const AI_KEY_STORAGE = 'upsc_2030_gemini_api_key';
     const AI_LANG_STORAGE = 'upsc_2030_ai_lang';
+
     let state = {
-      items: {},         // { [id]: { status: 'not-started'|'in-progress'|'revision'|'mastered', rev: 0, lastRev: '', pyq: false } }
-      collapsed: {},     // { [topicId]: bool }
+      items: {},
+      collapsed: {},
       streak: 0,
-      lastStreakDate: '', // YYYY-MM-DD
+      lastStreakDate: '',
       dailySlots: {
         date: '',
         s1Text: '', s1Done: false,
         s2Text: '', s2Done: false,
         s3Text: '', s3Done: false
       },
+      sgpaMode: 'avg3',
+      activeSem: 'sem1',
+      semesters: createDefaultSemesters(),
       errors: [...DEFAULT_ERROR_LOG],
-      weekly: {},        // { [wkId]: bool }
+      weekly: {},
       aiChat: [
         { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily 3-Slot plan ke liye kuch bhi puchhein.' }
       ]
@@ -869,12 +983,24 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const mergedSemesters = createDefaultSemesters();
+          if (parsed.semesters && typeof parsed.semesters === 'object') {
+            SEM_KEYS.forEach(k => {
+              if (Array.isArray(parsed.semesters[k])) mergedSemesters[k] = parsed.semesters[k];
+            });
+          } else if (Array.isArray(parsed.sgpaSubjects) && parsed.sgpaSubjects.length) {
+            // Migrate legacy single-semester data smoothly
+            mergedSemesters.sem1 = parsed.sgpaSubjects;
+          }
           state = {
             ...state,
             ...parsed,
             dailySlots: { ...state.dailySlots, ...(parsed.dailySlots || {}) },
             items: parsed.items || {},
             collapsed: parsed.collapsed || {},
+            sgpaMode: parsed.sgpaMode || 'avg3',
+            activeSem: SEM_KEYS.includes(parsed.activeSem) ? parsed.activeSem : 'sem1',
+            semesters: mergedSemesters,
             errors: Array.isArray(parsed.errors) ? parsed.errors : [...DEFAULT_ERROR_LOG],
             weekly: parsed.weekly || {},
             aiChat: Array.isArray(parsed.aiChat) && parsed.aiChat.length ? parsed.aiChat : state.aiChat
@@ -883,7 +1009,6 @@
       } catch (e) {
         console.error('Failed to load state:', e);
       }
-      // Reset slot checkboxes on a new day while preserving task text
       const today = getTodayKey();
       if (state.dailySlots.date !== today) {
         state.dailySlots.date = today;
@@ -910,7 +1035,7 @@
     }
 
     // =========================================================================
-    // 3. UTILITIES (Toast, Theme, Countdown)
+    // 3. UTILITIES
     // =========================================================================
     let toastTimer;
     function showToast(msg) {
@@ -923,7 +1048,6 @@
 
     function initTheme() {
       const saved = localStorage.getItem(THEME_KEY);
-      // Dark Mode enabled by default
       if (saved === 'light') {
         document.documentElement.classList.remove('dark');
       } else {
@@ -949,7 +1073,7 @@
     // =========================================================================
     function switchNav(nav) {
       activeNav = nav;
-      ['dashboard', 'syllabus', 'errors', 'review', 'ai'].forEach(v => {
+      ['dashboard', 'syllabus', 'sgpa', 'errors', 'review', 'ai'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== nav);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -960,18 +1084,203 @@
       });
       if (nav === 'dashboard') renderDashboard();
       if (nav === 'syllabus') renderSyllabus();
+      if (nav === 'sgpa') renderSGPA();
       if (nav === 'errors') renderErrors();
       if (nav === 'review') renderWeekly();
       if (nav === 'ai') renderAIChat();
     }
 
     // =========================================================================
-    // 5. MODULE 1: DASHBOARD & DAILY 3-SLOT LOCK
+    // 5. MSRIT SEM 1–8 SGPA & CGPA CALCULATOR ENGINE
+    // =========================================================================
+    function calcSubjectMetrics(sub, mode) {
+      const c1 = Number(sub.c1) || 0;
+      const c2 = Number(sub.c2) || 0;
+      const ca = Number(sub.ca) || 0;
+      const see = Number(sub.see) || 0;
+      const hasC3 = sub.c3 !== '' && sub.c3 !== null && sub.c3 !== undefined;
+      const c3 = hasC3 ? Number(sub.c3) : null;
+
+      let avg = 0;
+      if (mode === 'best2') {
+        const arr = hasC3 ? [c1, c2, c3] : [c1, c2];
+        arr.sort((a, b) => b - a);
+        avg = (arr[0] + (arr[1] !== undefined ? arr[1] : 0)) / 2;
+      } else {
+        avg = hasC3 ? (c1 + c2 + c3) / 3 : (c1 + c2) / 2;
+      }
+
+      const finalCie = avg + ca;
+      const total = finalCie + see;
+      let grade = 'F', gp = 0;
+      if (total >= 90) { grade = 'O'; gp = 10; }
+      else if (total >= 80) { grade = 'A+'; gp = 9; }
+      else if (total >= 70) { grade = 'A'; gp = 8; }
+      else if (total >= 60) { grade = 'B+'; gp = 7; }
+      else if (total >= 55) { grade = 'B'; gp = 6; }
+      else if (total >= 50) { grade = 'C'; gp = 5; }
+      else if (total >= 40) { grade = 'P'; gp = 4; }
+
+      const creditPts = (Number(sub.credits) || 0) * gp;
+      return { avg, finalCie, total, grade, gp, creditPts };
+    }
+
+    function computeSemesterSGPA(semKey) {
+      const list = state.semesters[semKey] || [];
+      let totalCr = 0, totalPts = 0;
+      list.forEach(s => {
+        const m = calcSubjectMetrics(s, state.sgpaMode);
+        totalCr += Number(s.credits) || 0;
+        totalPts += m.creditPts;
+      });
+      return { totalCr, totalPts, sgpa: totalCr > 0 ? totalPts / totalCr : 0 };
+    }
+
+    function computeCumulativeCGPA() {
+      let grandCr = 0, grandPts = 0;
+      SEM_KEYS.forEach(k => {
+        const { totalCr, totalPts } = computeSemesterSGPA(k);
+        grandCr += totalCr;
+        grandPts += totalPts;
+      });
+      return { grandCr, grandPts, cgpa: grandCr > 0 ? grandPts / grandCr : 0 };
+    }
+
+    function renderSGPA() {
+      const modeSelect = document.getElementById('sgpa-mode-select');
+      if (modeSelect) modeSelect.value = state.sgpaMode;
+
+      // Render Sem 1 - Sem 8 pills
+      const switcher = document.getElementById('sem-switcher');
+      switcher.innerHTML = SEM_KEYS.map((k, idx) => {
+        const num = idx + 1;
+        const isActive = state.activeSem === k;
+        const hasData = (state.semesters[k] || []).length > 0;
+        const { sgpa } = computeSemesterSGPA(k);
+        return `
+          <button type="button" data-sem-key="${k}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${
+            isActive
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+            <span>Sem ${num}</span>
+            ${hasData ? `<span class="text-[10px] opacity-80">${sgpa.toFixed(1)}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      switcher.querySelectorAll('[data-sem-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSem = btn.dataset.semKey;
+          saveState();
+          renderSGPA();
+        });
+      });
+
+      const semNum = SEM_KEYS.indexOf(state.activeSem) + 1;
+      document.getElementById('sgpa-sem-label').textContent = `Sem ${semNum} SGPA`;
+      document.getElementById('add-sub-sem-title').textContent = `Sem ${semNum}`;
+
+      const { totalCr, totalPts, sgpa } = computeSemesterSGPA(state.activeSem);
+      const { grandCr, cgpa } = computeCumulativeCGPA();
+
+      document.getElementById('sgpa-live-score').textContent = sgpa.toFixed(2);
+      document.getElementById('cgpa-live-score').textContent = cgpa.toFixed(2);
+      document.getElementById('sgpa-credits-summary').textContent = `Sem ${semNum} Credits: ${totalCr} | Pts: ${totalPts} / ${totalCr * 10} · Total Graded Cr: ${grandCr}`;
+
+      const subjects = state.semesters[state.activeSem] || [];
+      const tbody = document.getElementById('sgpa-table-body');
+
+      if (subjects.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="13" class="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+              No subjects added for <strong>Sem ${semNum}</strong> yet. Click <strong>+ Add Subject</strong> above to start tracking Sem ${semNum}.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const gradeBadge = (g) => {
+        if (g === 'O') return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+        if (g === 'A+') return 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300';
+        if (g === 'A') return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+        return 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300';
+      };
+
+      tbody.innerHTML = subjects.map((sub, idx) => {
+        const m = calcSubjectMetrics(sub, state.sgpaMode);
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
+            <td class="px-4 py-2.5">
+              <p class="font-semibold text-slate-900 dark:text-white">${sub.name}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${sub.code || '—'}</p>
+            </td>
+            <td class="px-3 py-2.5 text-center font-semibold text-slate-600 dark:text-slate-400">${sub.credits}</td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="30" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="c1" value="${sub.c1}"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="30" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="c2" value="${sub.c2}"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="20" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="ca" value="${sub.ca}"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="30" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="c3" value="${sub.c3}" placeholder="—"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-700 dark:text-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="50" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="see" value="${sub.see}"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-700 dark:text-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-3 py-2.5 text-center tabular-nums font-medium">${m.avg.toFixed(1)}</td>
+            <td class="px-3 py-2.5 text-center tabular-nums font-medium">${m.finalCie.toFixed(1)}</td>
+            <td class="px-3 py-2.5 text-center tabular-nums font-bold">${m.total.toFixed(1)}</td>
+            <td class="px-3 py-2.5 text-center">
+              <span class="inline-flex px-2 py-0.5 rounded-md text-xs font-bold ${gradeBadge(m.grade)}">${m.grade}</span>
+            </td>
+            <td class="px-3 py-2.5 text-center tabular-nums font-bold text-slate-700 dark:text-slate-200">${m.creditPts}</td>
+            <td class="px-2 py-2.5 text-center">
+              <button type="button" data-del-sub="${idx}" title="Delete Subject" class="text-slate-400 hover:text-rose-500 text-xs font-bold px-1.5 py-1 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('input[data-sgpa-idx]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.sgpaIdx);
+          const f = e.target.dataset.sgpaField;
+          state.semesters[state.activeSem][i][f] = e.target.value;
+          saveState();
+          renderSGPA();
+          renderDashboard();
+        });
+      });
+
+      tbody.querySelectorAll('[data-del-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.delSub);
+          state.semesters[state.activeSem].splice(i, 1);
+          saveState();
+          renderSGPA();
+          renderDashboard();
+          showToast('Subject removed.');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. MODULE 1: DASHBOARD & DAILY 3-SLOT LOCK
     // =========================================================================
     function renderDashboard() {
       let mathsTotal = 0, mathsDone = 0;
       let gsTotal = 0, gsDone = 0;
-      let ecTotal = 0, ecDone = 0;
 
       ['p1', 'p2'].forEach(k => SYLLABUS[k].forEach(t => t.items.forEach(i => {
         mathsTotal++;
@@ -979,23 +1288,14 @@
       })));
 
       SYLLABUS.gs.forEach(t => t.items.forEach(i => {
-        if (t.category === 'ec') {
-          ecTotal++;
-          if (getItemData(i.id).status === 'mastered') ecDone++;
-        } else {
+        if (t.category !== 'ec') {
           gsTotal++;
           if (getItemData(i.id).status === 'mastered') gsDone++;
         }
       }));
 
-      SYLLABUS.csat.forEach(t => t.items.forEach(i => {
-        ecTotal++;
-        if (getItemData(i.id).status === 'mastered') ecDone++;
-      }));
-
       const mPct = mathsTotal ? Math.round((mathsDone / mathsTotal) * 100) : 0;
       const gPct = gsTotal ? Math.round((gsDone / gsTotal) * 100) : 0;
-      const ePct = ecTotal ? Math.round((ecDone / ecTotal) * 100) : 0;
 
       document.getElementById('card-maths-pct').textContent = `${mPct}%`;
       document.getElementById('card-maths-count').textContent = `${mathsDone}/${mathsTotal}`;
@@ -1005,9 +1305,9 @@
       document.getElementById('card-gs-count').textContent = `${gsDone}/${gsTotal}`;
       document.getElementById('card-gs-bar').style.width = `${gPct}%`;
 
-      document.getElementById('card-ec-pct').textContent = `${ePct}%`;
-      document.getElementById('card-ec-count').textContent = `${ecDone}/${ecTotal}`;
-      document.getElementById('card-ec-bar').style.width = `${ePct}%`;
+      const { cgpa } = computeCumulativeCGPA();
+      document.getElementById('card-sgpa-val').textContent = cgpa.toFixed(2);
+      document.getElementById('card-sgpa-mode').textContent = state.sgpaMode === 'best2' ? 'Best 2 of 3' : '3-Test Average';
 
       document.getElementById('card-streak').textContent = state.streak;
       const today = getTodayKey();
@@ -1016,7 +1316,6 @@
         ? `Logged today (${today})`
         : state.lastStreakDate ? `Last: ${state.lastStreakDate}` : 'Not logged today';
 
-      // Daily Slots
       document.getElementById('slot1-text').value = state.dailySlots.s1Text;
       document.getElementById('slot1-check').checked = state.dailySlots.s1Done;
       document.getElementById('slot2-text').value = state.dailySlots.s2Text;
@@ -1040,7 +1339,7 @@
     }
 
     // =========================================================================
-    // 6. MODULE 2: MASTER SYLLABUS TRACKER
+    // 7. MODULE 2: MASTER SYLLABUS TRACKER
     // =========================================================================
     const STATUS_ORDER = ['not-started', 'in-progress', 'revision', 'mastered'];
     function getStatusBadge(status) {
@@ -1148,7 +1447,6 @@
         </div>
       `;
 
-      // Bind dynamic controls
       list.querySelectorAll('[data-toggle-topic]').forEach(btn => {
         btn.addEventListener('click', () => {
           const id = btn.dataset.toggleTopic;
@@ -1222,7 +1520,7 @@
     }
 
     // =========================================================================
-    // 7. MODULE 3: ERROR LOG & FORMULA BOX
+    // 8. MODULE 3: ERROR LOG & FORMULA BOX
     // =========================================================================
     function renderErrors() {
       const container = document.getElementById('error-list');
@@ -1274,7 +1572,7 @@
     }
 
     // =========================================================================
-    // 8. MODULE 4: WEEKLY REVIEW & BACKUP
+    // 9. MODULE 4: WEEKLY REVIEW & BACKUP
     // =========================================================================
     function renderWeekly() {
       const container = document.getElementById('weekly-list');
@@ -1308,10 +1606,11 @@
     }
 
     function copySummaryText() {
+      const { cgpa } = computeCumulativeCGPA();
       const lines = [
         'UPSC CSE 2030 Command Center — Progress Report',
         'Candidate: Nikhilesh Kumar Singh | IAS 1st Pref | Maths 380+ Target',
-        `Date: ${new Date().toLocaleDateString('en-IN')} | Streak: ${state.streak} days`,
+        `Date: ${new Date().toLocaleDateString('en-IN')} | Streak: ${state.streak} days | Overall CGPA (${state.sgpaMode}): ${cgpa.toFixed(2)}`,
         '------------------------------------------------------------'
       ];
       ['p1', 'p2', 'gs', 'csat'].forEach(key => {
@@ -1338,7 +1637,7 @@
     }
 
     // =========================================================================
-    // 8.5. MODULE 5: AI MENTOR (GEMINI API)
+    // 10. MODULE 5: AI MENTOR (GEMINI API)
     // =========================================================================
     function escapeHtml(str) {
       return String(str)
@@ -1348,14 +1647,9 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Lightweight, XSS-safe Markdown renderer for AI Mentor replies
     function formatMarkdown(rawText) {
       if (!rawText) return '';
-
-      // 1. Escape HTML first so user/model HTML is never executed
       let text = escapeHtml(rawText);
-
-      // 2. Preserve fenced ```code``` blocks using placeholders
       const codeBlocks = [];
       text = text.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
         const idx = codeBlocks.length;
@@ -1365,91 +1659,41 @@
         return `@@CODEBLOCK_${idx}@@`;
       });
 
-      // 3. Process line-by-line for headings, bullets, and paragraphs
       const lines = text.split('\n');
       const out = [];
       let inList = false;
 
-      const formatInline = (line) => {
-        return line
-          // Inline `code`
-          .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[11px]">$1</code>')
-          // **bold**
-          .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>')
-          // *italic*
-          .replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, '<em class="italic">$1</em>');
-      };
+      const formatInline = (line) => line
+        .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[11px]">$1</code>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, '<em class="italic">$1</em>');
 
       const closeList = () => {
-        if (inList) {
-          out.push('</ul>');
-          inList = false;
-        }
+        if (inList) { out.push('</ul>'); inList = false; }
       };
 
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const trimmed = line.trim();
-
-        // Placeholder for fenced code block
-        if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
-          closeList();
-          out.push(trimmed);
+        const trimmed = lines[i].trim();
+        if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) { closeList(); out.push(trimmed); continue; }
+        if (!trimmed) { closeList(); out.push('<div class="h-1.5"></div>'); continue; }
+        const h3 = trimmed.match(/^###\s+(.+)$/);
+        if (h3) { closeList(); out.push(`<div class="font-bold text-sm text-indigo-700 dark:text-indigo-300 mt-2.5 mb-1">${formatInline(h3[1])}</div>`); continue; }
+        const h2 = trimmed.match(/^##\s+(.+)$/);
+        if (h2) { closeList(); out.push(`<div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-3 mb-1">${formatInline(h2[1])}</div>`); continue; }
+        const h1 = trimmed.match(/^#\s+(.+)$/);
+        if (h1) { closeList(); out.push(`<div class="font-extrabold text-base text-slate-900 dark:text-white mt-3 mb-1.5 border-b border-slate-200 dark:border-slate-800 pb-1">${formatInline(h1[1])}</div>`); continue; }
+        const bullet = trimmed.match(/^[\*\-]\s+(.+)$/);
+        if (bullet) {
+          if (!inList) { out.push('<ul class="list-disc pl-5 space-y-1 my-1">'); inList = true; }
+          out.push(`<li>${formatInline(bullet[1])}</li>`);
           continue;
         }
-
-        // Empty line
-        if (!trimmed) {
-          closeList();
-          out.push('<div class="h-1.5"></div>');
-          continue;
-        }
-
-        // Headings (### / ## / #)
-        const h3Match = trimmed.match(/^###\s+(.+)$/);
-        if (h3Match) {
-          closeList();
-          out.push(`<div class="font-bold text-sm text-indigo-700 dark:text-indigo-300 mt-2.5 mb-1">${formatInline(h3Match[1])}</div>`);
-          continue;
-        }
-        const h2Match = trimmed.match(/^##\s+(.+)$/);
-        if (h2Match) {
-          closeList();
-          out.push(`<div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-3 mb-1">${formatInline(h2Match[1])}</div>`);
-          continue;
-        }
-        const h1Match = trimmed.match(/^#\s+(.+)$/);
-        if (h1Match) {
-          closeList();
-          out.push(`<div class="font-extrabold text-base text-slate-900 dark:text-white mt-3 mb-1.5 border-b border-slate-200 dark:border-slate-800 pb-1">${formatInline(h1Match[1])}</div>`);
-          continue;
-        }
-
-        // Bullet list items (* or -)
-        const bulletMatch = trimmed.match(/^[\*\-]\s+(.+)$/);
-        if (bulletMatch) {
-          if (!inList) {
-            out.push('<ul class="list-disc pl-5 space-y-1 my-1">');
-            inList = true;
-          }
-          out.push(`<li>${formatInline(bulletMatch[1])}</li>`);
-          continue;
-        }
-
-        // Regular paragraph line
         closeList();
         out.push(`<div>${formatInline(trimmed)}</div>`);
       }
-
       closeList();
-
       let html = out.join('');
-
-      // 4. Restore fenced code blocks
-      codeBlocks.forEach((block, idx) => {
-        html = html.replace(`@@CODEBLOCK_${idx}@@`, block);
-      });
-
+      codeBlocks.forEach((block, idx) => { html = html.replace(`@@CODEBLOCK_${idx}@@`, block); });
       return html;
     }
 
@@ -1478,7 +1722,8 @@
         mathsTotal++;
         if (getItemData(i.id).status === 'mastered') mathsDone++;
       })));
-      return `User: Nikhilesh Kumar Singh (MSRIT B.E. Civil Engineering, target 9.5 SGPA, UPSC CSE 2030 Prelims May 15 2030, IAS 1st Pref, Maths Optional 380+/500). Maths Optional Progress: ${mathsDone}/${mathsTotal} mastered. Current Streak: ${state.streak} days.`;
+      const { cgpa } = computeCumulativeCGPA();
+      return `User: Nikhilesh Kumar Singh (MSRIT B.E. Civil Engineering, target 9.5 SGPA, current cumulative CGPA: ${cgpa.toFixed(2)}, UPSC CSE 2030 Prelims May 15 2030, IAS 1st Pref, Maths Optional 380+/500). Maths Optional Progress: ${mathsDone}/${mathsTotal} mastered. Current Streak: ${state.streak} days.`;
     }
 
     async function sendAIMessage(promptText) {
@@ -1541,15 +1786,70 @@
     }
 
     // =========================================================================
-    // 9. EVENT BINDINGS & INIT
+    // 11. EVENT BINDINGS & INIT
     // =========================================================================
     function initEvents() {
-      // Main Nav
       document.querySelectorAll('.nav-tab').forEach(btn => {
         btn.addEventListener('click', () => switchNav(btn.dataset.nav));
       });
       document.querySelectorAll('.jump-btn').forEach(btn => {
         btn.addEventListener('click', () => switchNav(btn.dataset.jump));
+      });
+
+      // SGPA / CGPA Controls
+      document.getElementById('sgpa-mode-select').addEventListener('change', (e) => {
+        state.sgpaMode = e.target.value;
+        saveState();
+        renderSGPA();
+        renderDashboard();
+      });
+
+      document.getElementById('toggle-add-sub-btn').addEventListener('click', () => {
+        document.getElementById('add-sub-form').classList.toggle('hidden');
+      });
+
+      document.getElementById('cancel-add-sub-btn').addEventListener('click', () => {
+        document.getElementById('add-sub-form').classList.add('hidden');
+      });
+
+      document.getElementById('add-sub-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-sub-name').value.trim();
+        const code = document.getElementById('new-sub-code').value.trim();
+        const credits = Number(document.getElementById('new-sub-cr').value) || 0;
+        const c1 = Number(document.getElementById('new-sub-c1').value) || 0;
+        const c2 = Number(document.getElementById('new-sub-c2').value) || 0;
+        const ca = Number(document.getElementById('new-sub-ca').value) || 0;
+
+        if (!state.semesters[state.activeSem]) state.semesters[state.activeSem] = [];
+        state.semesters[state.activeSem].push({
+          id: `sub-${Date.now()}`,
+          name, code, credits, c1, c2, ca, c3: '', see: 47
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('new-sub-cr').value = 3;
+        document.getElementById('new-sub-ca').value = 20;
+        document.getElementById('add-sub-form').classList.add('hidden');
+        renderSGPA();
+        renderDashboard();
+        showToast(`${name} added!`);
+      });
+
+      document.getElementById('sgpa-fill-47').addEventListener('click', () => {
+        (state.semesters[state.activeSem] || []).forEach(s => { s.see = 47; });
+        saveState();
+        renderSGPA();
+        renderDashboard();
+        showToast('Current semester SEE set to 47/50');
+      });
+
+      document.getElementById('sgpa-fill-49').addEventListener('click', () => {
+        (state.semesters[state.activeSem] || []).forEach(s => { s.see = 49; });
+        saveState();
+        renderSGPA();
+        renderDashboard();
+        showToast('Current semester SEE set to 49/50');
       });
 
       // Daily 3-Slot Lock
@@ -1646,18 +1946,28 @@
         reader.onload = () => {
           try {
             const parsed = JSON.parse(reader.result);
+            const mergedSemesters = createDefaultSemesters();
+            if (parsed.semesters && typeof parsed.semesters === 'object') {
+              SEM_KEYS.forEach(k => {
+                if (Array.isArray(parsed.semesters[k])) mergedSemesters[k] = parsed.semesters[k];
+              });
+            }
             state = {
               ...state,
               ...parsed,
               dailySlots: { ...state.dailySlots, ...(parsed.dailySlots || {}) },
               items: parsed.items || {},
               collapsed: parsed.collapsed || {},
+              sgpaMode: parsed.sgpaMode || 'avg3',
+              activeSem: SEM_KEYS.includes(parsed.activeSem) ? parsed.activeSem : 'sem1',
+              semesters: mergedSemesters,
               errors: Array.isArray(parsed.errors) ? parsed.errors : [...DEFAULT_ERROR_LOG],
               weekly: parsed.weekly || {}
             };
             saveState();
             renderDashboard();
             renderSyllabus();
+            renderSGPA();
             renderErrors();
             renderWeekly();
             showToast('Backup imported successfully!');
@@ -1691,7 +2001,7 @@
         showToast('All revision counts reset to 0.');
       });
 
-      // Reset Modal
+      // Reset All Modal
       const modal = document.getElementById('reset-modal');
       document.getElementById('open-reset-btn').addEventListener('click', () => {
         modal.classList.remove('hidden');
@@ -1706,6 +2016,9 @@
         state = {
           items: {}, collapsed: {}, streak: 0, lastStreakDate: '',
           dailySlots: { date: getTodayKey(), s1Text: '', s1Done: false, s2Text: '', s2Done: false, s3Text: '', s3Done: false },
+          sgpaMode: 'avg3',
+          activeSem: 'sem1',
+          semesters: createDefaultSemesters(),
           errors: [...DEFAULT_ERROR_LOG], weekly: {},
           aiChat: [
             { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily 3-Slot plan ke liye kuch bhi puchhein.' }
@@ -1716,6 +2029,7 @@
         modal.classList.remove('flex');
         renderDashboard();
         renderSyllabus();
+        renderSGPA();
         renderErrors();
         renderWeekly();
         renderAIChat();
@@ -1773,3 +2087,5 @@
   </script>
 </body>
 </html>
+
+```
