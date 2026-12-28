@@ -977,7 +977,6 @@
               if (Array.isArray(parsed.semesters[k])) mergedSemesters[k] = parsed.semesters[k];
             });
           } else if (Array.isArray(parsed.sgpaSubjects) && parsed.sgpaSubjects.length) {
-            // Migrate legacy single-semester data smoothly
             mergedSemesters.sem1 = parsed.sgpaSubjects;
           }
           state = {
@@ -1138,7 +1137,6 @@
       const modeSelect = document.getElementById('sgpa-mode-select');
       if (modeSelect) modeSelect.value = state.sgpaMode;
 
-      // Render Sem 1 - Sem 8 pills
       const switcher = document.getElementById('sem-switcher');
       switcher.innerHTML = SEM_KEYS.map((k, idx) => {
         const num = idx + 1;
@@ -1784,7 +1782,6 @@
         btn.addEventListener('click', () => switchNav(btn.dataset.jump));
       });
 
-      // SGPA / CGPA Controls
       document.getElementById('sgpa-mode-select').addEventListener('change', (e) => {
         state.sgpaMode = e.target.value;
         saveState();
@@ -1840,7 +1837,6 @@
         showToast('Current semester SEE set to 49/50');
       });
 
-      // Daily 3-Slot Lock
       ['1', '2', '3'].forEach(n => {
         document.getElementById(`slot${n}-text`).addEventListener('input', (e) => {
           state.dailySlots[`s${n}Text`] = e.target.value;
@@ -1863,7 +1859,6 @@
         showToast(`Streak increased to ${state.streak} days!`);
       });
 
-      // Syllabus Sub-tabs & Filters
       document.querySelectorAll('.subtab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           activeSubtab = btn.dataset.subtab;
@@ -1896,7 +1891,6 @@
         });
       });
 
-      // Error Log Form & Search
       document.getElementById('error-form').addEventListener('submit', (e) => {
         e.preventDefault();
         state.errors.unshift({
@@ -1916,7 +1910,6 @@
       document.getElementById('err-search').addEventListener('input', renderErrors);
       document.getElementById('err-filter-topic').addEventListener('change', renderErrors);
 
-      // Weekly Reset & Backup
       document.getElementById('reset-weekly-btn').addEventListener('click', () => {
         state.weekly = {};
         saveState();
@@ -1967,7 +1960,6 @@
         reader.readAsText(file);
       });
 
-      // Reset Revisions Modal
       const revModal = document.getElementById('reset-revs-modal');
       document.getElementById('open-reset-revs-btn').addEventListener('click', () => {
         revModal.classList.remove('hidden');
@@ -1989,7 +1981,6 @@
         showToast('All revision counts reset to 0.');
       });
 
-      // Reset All Modal
       const modal = document.getElementById('reset-modal');
       document.getElementById('open-reset-btn').addEventListener('click', () => {
         modal.classList.remove('hidden');
@@ -2024,7 +2015,6 @@
         showToast('All data reset.');
       });
 
-      // AI Mentor Controls
       const aiLangSelect = document.getElementById('ai-lang-select');
       aiLangSelect.value = localStorage.getItem(AI_LANG_STORAGE) || 'english';
       aiLangSelect.addEventListener('change', (e) => {
@@ -2075,5 +2065,3 @@
   </script>
 </body>
 </html>
-
-
