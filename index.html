@@ -147,6 +147,9 @@
       <button data-nav="syllabus" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
         Master Syllabus
       </button>
+      <button data-nav="weightage" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        📊 Weightage
+      </button>
       <button data-nav="sgpa" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
         🎓 MSRIT SGPA / CGPA
       </button>
@@ -183,6 +186,9 @@
             <button data-jump="syllabus" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm">
               Open Maths Optional →
             </button>
+            <button data-jump="weightage" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+              📊 Weightage
+            </button>
             <button data-jump="sgpa" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
               🎓 SGPA / CGPA
             </button>
@@ -193,7 +199,7 @@
         </div>
       </div>
 
-      <!-- NEW: Dynamic Editable Custom Targets Panel -->
+      <!-- Dynamic Editable Custom Targets Panel -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">🎯 Custom Targets (Editable & Auto-Saved)</h2>
@@ -201,7 +207,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- MSRIT Targets -->
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2.5">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">MSRIT Academic Targets</p>
             <div class="grid grid-cols-2 gap-3">
@@ -219,7 +224,6 @@
             <p id="msrit-target-summary" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
           </div>
 
-          <!-- UPSC Targets -->
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2.5">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">UPSC CSE Targets</p>
             <div class="grid grid-cols-3 gap-2.5">
@@ -381,10 +385,33 @@
     </section>
 
     <!-- ===================================================
+         MODULE 2.2: UPSC TOPIC WEIGHTAGE (2014–2016)
+         =================================================== -->
+    <section id="view-weightage" class="hidden space-y-5">
+      <div class="bg-gradient-to-br from-rose-600/15 via-white to-indigo-50 dark:from-rose-600/20 dark:via-slate-900 dark:to-indigo-900/30 border border-rose-200 dark:border-rose-500/30 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400">UPSC Weightage Analysis · 2014–2016</span>
+          <h2 id="wt-paper-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">Essay Paper</h2>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Average marks/yr = Topic's total marks in 2014–2016 ÷ 3 years.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="wt-sort-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition shadow-sm">
+            Sort: High → Low
+          </button>
+        </div>
+      </div>
+
+      <!-- Paper Switcher Tabs -->
+      <div id="wt-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Topic Weightage List -->
+      <div id="wt-list" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm"></div>
+    </section>
+
+    <!-- ===================================================
          MODULE 2.5: MSRIT SEM 1–8 SGPA & CGPA CALCULATOR
          =================================================== -->
     <section id="view-sgpa" class="hidden space-y-5">
-      <!-- Top Banner: Mode + Current Sem SGPA + Cumulative CGPA -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">MSRIT B.E. Civil — Sem 1 to Sem 8 SGPA & CGPA Tracker</h2>
@@ -412,10 +439,8 @@
         </div>
       </div>
 
-      <!-- Semester Switcher Pills (Sem 1 - Sem 8) -->
       <div class="flex flex-wrap items-center gap-2" id="sem-switcher"></div>
 
-      <!-- Quick Action Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-2">
           <button id="toggle-add-sub-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
@@ -433,7 +458,6 @@
         </span>
       </div>
 
-      <!-- Add Subject Collapsible Form -->
       <form id="add-sub-form" class="hidden bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/60 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">Add Subject to <span id="add-sub-sem-title">Sem 1</span></h3>
         <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
@@ -455,7 +479,6 @@
         </div>
       </form>
 
-      <!-- Interactive Calculator Table -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-x-auto">
         <table class="w-full text-left border-collapse min-w-[820px]">
           <thead>
@@ -943,6 +966,96 @@
       ]
     };
 
+    // UPSC TOPIC WEIGHTAGE DATA (2014–2016)
+    const WEIGHTAGE_DATA = {
+      essay: {
+        label: 'Essay Paper',
+        color: 'from-pink-500 to-rose-600',
+        topics: [
+          { name: 'Society and Human Development', avg: 291.7, total: 875, pct: 29.2 },
+          { name: 'Economy and Decision Making', avg: 250.0, total: 750, pct: 25.0 },
+          { name: 'Politics and Power', avg: 208.3, total: 625, pct: 20.8 },
+          { name: 'Philosophy and Ethics', avg: 125.0, total: 375, pct: 12.5 },
+          { name: 'Science Technology and Modernity', avg: 83.3, total: 250, pct: 8.3 },
+          { name: 'Mind and Self', avg: 41.7, total: 125, pct: 4.2 }
+        ]
+      },
+      gs1: {
+        label: 'GS Paper I',
+        color: 'from-fuchsia-500 to-pink-600',
+        topics: [
+          { name: 'Indian Society and Social Issues', avg: 68.7, total: 206, pct: 28.2 },
+          { name: 'Human and Economic Geography', avg: 44.7, total: 134, pct: 18.4 },
+          { name: 'Modern Indian History and Freedom Struggle', avg: 44.7, total: 134, pct: 18.4 },
+          { name: 'Physical Geography', avg: 40.7, total: 122, pct: 16.7 },
+          { name: 'Indian Culture and Heritage', avg: 29.3, total: 88, pct: 12.1 },
+          { name: 'World History', avg: 15.3, total: 46, pct: 6.3 }
+        ]
+      },
+      gs2: {
+        label: 'GS Paper II',
+        color: 'from-rose-500 to-pink-600',
+        topics: [
+          { name: 'Governance', avg: 68.0, total: 204, pct: 28.3 },
+          { name: 'International Relations', avg: 48.0, total: 144, pct: 20.0 },
+          { name: 'Constitution and Polity', avg: 36.0, total: 108, pct: 15.0 },
+          { name: 'Welfare and Social Justice', avg: 32.0, total: 96, pct: 13.3 },
+          { name: 'Representation and Regulatory Bodies', avg: 20.0, total: 60, pct: 8.3 },
+          { name: 'Parliament and Executive', avg: 20.0, total: 60, pct: 8.3 },
+          { name: 'Federalism and Local Governance', avg: 16.0, total: 48, pct: 6.7 }
+        ]
+      },
+      gs3: {
+        label: 'GS Paper III',
+        color: 'from-pink-500 to-fuchsia-600',
+        topics: [
+          { name: 'Indian Economy', avg: 64.0, total: 192, pct: 26.7 },
+          { name: 'Internal Security and Cyber Issues', avg: 52.0, total: 156, pct: 21.7 },
+          { name: 'Agriculture and Food Processing', avg: 40.0, total: 120, pct: 16.7 },
+          { name: 'Science and Technology and Innovation', avg: 36.0, total: 108, pct: 15.0 },
+          { name: 'Environment and Disaster Management', avg: 32.0, total: 96, pct: 13.3 },
+          { name: 'Infrastructure and Investment Models', avg: 16.0, total: 48, pct: 6.7 }
+        ]
+      },
+      gs4: {
+        label: 'GS Paper IV',
+        color: 'from-rose-500 to-red-600',
+        topics: [
+          { name: 'Case Studies', avg: 126.7, total: 380, pct: 50.7 },
+          { name: 'Ethics in Public Administration', avg: 40.0, total: 120, pct: 16.0 },
+          { name: 'Attitude and Foundational Values', avg: 26.7, total: 80, pct: 10.7 },
+          { name: 'Ethics and Human Interface', avg: 26.7, total: 80, pct: 10.7 },
+          { name: 'Emotional Intelligence and Moral Thinkers', avg: 20.0, total: 60, pct: 8.0 },
+          { name: 'Human Values', avg: 10.0, total: 30, pct: 4.0 }
+        ]
+      },
+      m1: {
+        label: 'Maths Paper I',
+        color: 'from-indigo-500 to-violet-600',
+        topics: [
+          { name: 'Ordinary Differential Equations', avg: 83.3, total: 250, pct: 20.8 },
+          { name: 'Dynamics and Statics', avg: 78.3, total: 235, pct: 19.6 },
+          { name: 'Calculus', avg: 76.7, total: 230, pct: 19.2 },
+          { name: 'Linear Algebra', avg: 66.7, total: 200, pct: 16.7 },
+          { name: 'Analytic Geometry', avg: 56.7, total: 170, pct: 14.2 },
+          { name: 'Vector Analysis', avg: 38.3, total: 115, pct: 9.6 }
+        ]
+      },
+      m2: {
+        label: 'Maths Paper II',
+        color: 'from-violet-500 to-fuchsia-600',
+        topics: [
+          { name: 'Numerical Analysis and Computer Programming', avg: 71.7, total: 215, pct: 17.9 },
+          { name: 'Mechanics and Fluid Dynamics', avg: 65.0, total: 195, pct: 16.3 },
+          { name: 'Partial Differential Equations', avg: 63.3, total: 190, pct: 15.8 },
+          { name: 'Real Analysis', avg: 58.3, total: 175, pct: 14.6 },
+          { name: 'Modern Algebra', avg: 55.0, total: 165, pct: 13.8 },
+          { name: 'Complex Analysis', avg: 43.3, total: 130, pct: 10.8 },
+          { name: 'Linear Programming', avg: 43.3, total: 130, pct: 10.8 }
+        ]
+      }
+    };
+
     const SEM_KEYS = ['sem1', 'sem2', 'sem3', 'sem4', 'sem5', 'sem6', 'sem7', 'sem8'];
 
     const DEFAULT_SEM1_SUBJECTS = [
@@ -990,7 +1103,7 @@
     ];
 
     // =========================================================================
-    // 2. STATE & PERSISTENCE (localStorage — SAME KEY SO OLD DATA STAYS SAFE!)
+    // 2. STATE & PERSISTENCE (SAME STORAGE KEY SO OLD DATA STAYS SAFE!)
     // =========================================================================
     const STORAGE_KEY = 'upsc_2030_command_center_v1';
     const THEME_KEY = 'upsc_2030_theme';
@@ -1023,6 +1136,8 @@
     let activeSubtab = 'p1';
     let sylFilter = 'all';
     let sylSearch = '';
+    let activeWtPaper = 'essay';
+    let wtSortMode = 'desc';
 
     function getTodayKey() {
       const d = new Date();
@@ -1163,7 +1278,7 @@
     // =========================================================================
     function switchNav(nav) {
       activeNav = nav;
-      ['dashboard', 'syllabus', 'sgpa', 'errors', 'review', 'ai'].forEach(v => {
+      ['dashboard', 'syllabus', 'weightage', 'sgpa', 'errors', 'review', 'ai'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== nav);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -1174,10 +1289,69 @@
       });
       if (nav === 'dashboard') renderDashboard();
       if (nav === 'syllabus') renderSyllabus();
+      if (nav === 'weightage') renderWeightage();
       if (nav === 'sgpa') renderSGPA();
       if (nav === 'errors') renderErrors();
       if (nav === 'review') renderWeekly();
       if (nav === 'ai') renderAIChat();
+    }
+
+    // =========================================================================
+    // 4.5 UPSC TOPIC WEIGHTAGE RENDERER
+    // =========================================================================
+    function renderWeightage() {
+      const data = WEIGHTAGE_DATA[activeWtPaper];
+      document.getElementById('wt-paper-title').textContent = data.label;
+
+      const tabsEl = document.getElementById('wt-tabs');
+      tabsEl.innerHTML = Object.entries(WEIGHTAGE_DATA).map(([key, val]) => {
+        const isActive = key === activeWtPaper;
+        return `
+          <button type="button" data-wt-tab="${key}" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${
+            isActive
+              ? 'bg-rose-600 text-white border-rose-500 shadow-sm'
+              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">${val.label}</button>
+        `;
+      }).join('');
+
+      tabsEl.querySelectorAll('[data-wt-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeWtPaper = btn.dataset.wtTab;
+          renderWeightage();
+        });
+      });
+
+      const sorted = [...data.topics].sort((a, b) =>
+        wtSortMode === 'desc' ? b.avg - a.avg : a.name.localeCompare(b.name)
+      );
+      const maxAvg = Math.max(...sorted.map(t => t.avg), 1);
+
+      const listEl = document.getElementById('wt-list');
+      listEl.innerHTML = sorted.map((t, idx) => {
+        const barWidth = Math.round((t.avg / maxAvg) * 100);
+        const isTop = idx === 0 && wtSortMode === 'desc';
+        return `
+          <div class="p-3.5 rounded-xl border transition ${
+            isTop
+              ? 'bg-rose-50/80 dark:bg-rose-950/25 border-rose-300 dark:border-rose-500/40'
+              : 'bg-slate-50/80 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
+          }">
+            <div class="flex items-start justify-between gap-3">
+              <p class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${t.name}</p>
+              <span class="text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400 whitespace-nowrap tabular-nums">
+                ${t.avg} marks/yr
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-2.5">
+              <div class="h-full rounded-full bg-gradient-to-r ${data.color} progress-fill" style="width: ${barWidth}%"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
+              ${t.total} marks in 3 years · ${t.pct}% of the paper
+            </p>
+          </div>
+        `;
+      }).join('');
     }
 
     // =========================================================================
@@ -1899,6 +2073,13 @@
         btn.addEventListener('click', () => switchNav(btn.dataset.jump));
       });
 
+      // Weightage sort toggle
+      document.getElementById('wt-sort-btn').addEventListener('click', (e) => {
+        wtSortMode = wtSortMode === 'desc' ? 'alpha' : 'desc';
+        e.target.textContent = wtSortMode === 'desc' ? 'Sort: High → Low' : 'Sort: A → Z';
+        renderWeightage();
+      });
+
       // Dynamic Custom Targets Listeners
       ['tgt-sgpa', 'tgt-cgpa', 'tgt-maths', 'tgt-gs', 'tgt-prelims-date'].forEach(id => {
         const el = document.getElementById(id);
@@ -2091,6 +2272,7 @@
             renderTargetInputs();
             renderDashboard();
             renderSyllabus();
+            renderWeightage();
             renderSGPA();
             renderErrors();
             renderWeekly();
@@ -2153,6 +2335,7 @@
         renderTargetInputs();
         renderDashboard();
         renderSyllabus();
+        renderWeightage();
         renderSGPA();
         renderErrors();
         renderWeekly();
