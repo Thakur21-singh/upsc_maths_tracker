@@ -3,624 +3,397 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UPSC CSE 2030 Command Center</title>
+  <title>UPSC CSE 2030 Command Center — Nikhilesh Kumar Singh</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          colors: {
-            slate: { 950: '#070b14' }
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           }
         }
       }
     };
   </script>
   <style>
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .tab-btn.active { background: #0ea5e9; color: #ffffff; }
-    .subtab-btn.active { border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.1); }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .progress-fill {
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+    }
+    .chevron {
+      transition: transform 0.2s ease;
+    }
+    .collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+    .collapsed .topic-body {
+      display: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-lg font-bold tracking-tight text-white">UPSC CSE 2030 <span class="text-sky-400">Command Center</span></h1>
-        <p class="text-xs text-slate-400">Nikhilesh Kumar Singh • MSRIT B.E. Civil • Maths Optional</p>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 border border-slate-700 dark:border-slate-200">
+    <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Command Center Data?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
+        This will permanently delete all syllabus progress, revision counts, PYQ ticks, daily streaks, error logs, all 8 semesters' SGPA/CGPA entries, custom targets, and weekly review checks from this browser.
+      </p>
+      <div class="flex justify-end gap-3 mt-6">
+        <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Cancel
+        </button>
+        <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+          Yes, Reset All Data
+        </button>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="header-countdown" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30">
-          -- days left
+    </div>
+  </div>
+
+  <!-- Custom Reset Revisions Confirmation Modal -->
+  <div id="reset-revs-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Revision Counts?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
+        This will set every sub-topic's revision count back to <strong>0</strong> and clear all "Last Revised" dates. Your completion statuses, PYQ ticks, daily streak, and error logs will stay safe.
+      </p>
+      <div class="flex justify-end gap-3 mt-6">
+        <button id="cancel-reset-revs-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Cancel
+        </button>
+        <button id="confirm-reset-revs-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700 transition">
+          Yes, Reset Revisions
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Top App Header -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md shrink-0">
+          NK
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+            UPSC CSE 2030 Command Center
+          </h1>
+          <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            Nikhilesh Kumar Singh · IAS 1st Pref · Maths 380+ · MSRIT 9.5 SGPA
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="header-countdown" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+          -- days to Prelims
         </span>
-        <button id="theme-toggle" class="px-2.5 py-1 rounded-lg text-xs border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300">
-          ☀️ Light
+        <button id="theme-toggle" title="Toggle Dark/Light Mode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
         </button>
       </div>
     </div>
 
-    <!-- Main Navigation Tabs -->
-    <div class="max-w-6xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto">
-      <button data-tab="dashboard" class="tab-btn active px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 hover:bg-slate-800">📊 Dashboard</button>
-      <button data-tab="syllabus" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 hover:bg-slate-800">📚 Master Syllabus</button>
-      <button data-tab="sgpa" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 hover:bg-slate-800">🎓 MSRIT SGPA/CGPA</button>
-      <button data-tab="errors" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 hover:bg-slate-800">⚠️ Error Log</button>
-      <button data-tab="backup" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-900 border border-slate-800 hover:bg-slate-800">💾 Review & Backup</button>
-    </div>
+    <!-- Main Module Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-900">
+      <button data-nav="dashboard" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-indigo-500 text-indigo-600 dark:text-indigo-400">
+        Today's Dashboard
+      </button>
+      <button data-nav="syllabus" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        Master Syllabus
+      </button>
+      <button data-nav="sgpa" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        🎓 MSRIT SGPA / CGPA
+      </button>
+      <button data-nav="errors" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        Error Log & Formulas
+      </button>
+      <button data-nav="review" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        Weekly Review & Backup
+      </button>
+      <button data-nav="ai" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        ✨ AI Mentor
+      </button>
+    </nav>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-5 space-y-6">
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-16">
 
-    <!-- ================= DASHBOARD TAB ================= -->
-    <section id="tab-dashboard" class="tab-panel space-y-5">
+    <!-- ===================================================
+         MODULE 1: TODAY'S DASHBOARD
+         =================================================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p id="dash-prelims-banner" class="text-xs font-semibold uppercase tracking-widest text-indigo-200">Mission Target · Prelims May 15, 2030</p>
+            <div class="flex items-baseline gap-3 mt-1">
+              <span id="dash-days" class="text-4xl sm:text-5xl font-extrabold tracking-tight">----</span>
+              <span class="text-base sm:text-lg font-medium text-indigo-100">days remaining</span>
+            </div>
+            <p id="dash-today-date" class="text-xs text-indigo-200 mt-1.5"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button data-jump="syllabus" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm">
+              Open Maths Optional →
+            </button>
+            <button data-jump="sgpa" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+              🎓 SGPA / CGPA
+            </button>
+            <button data-jump="errors" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+              Error Log
+            </button>
+          </div>
+        </div>
+      </div>
 
-      <!-- Dynamic Custom Targets Panel -->
-      <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70">
+      <!-- NEW: Dynamic Editable Custom Targets Panel -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-sky-400">🎯 Custom Targets (Editable & Auto-Saved)</h2>
-          <span id="target-save-status" class="text-xs text-emerald-400 transition-opacity">Saved ✓</span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">🎯 Custom Targets (Editable & Auto-Saved)</h2>
+          <span id="target-save-status" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 transition-opacity">Saved ✓</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- MSRIT Targets -->
-          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-            <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">MSRIT Academic Targets</div>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="text-xs text-slate-300">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">MSRIT Academic Targets</p>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Target SGPA
                 <input id="tgt-sgpa" type="number" step="0.01" min="0" max="10"
-                  class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm text-white focus:border-sky-500 outline-none" />
+                  class="mt-1 w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </label>
-              <label class="text-xs text-slate-300">
+              <label class="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Target CGPA (Sem 1–8)
                 <input id="tgt-cgpa" type="number" step="0.01" min="0" max="10"
-                  class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm text-white focus:border-sky-500 outline-none" />
+                  class="mt-1 w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </label>
             </div>
-            <div id="msrit-target-summary" class="text-xs text-slate-300 pt-1"></div>
+            <p id="msrit-target-summary" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
           </div>
 
           <!-- UPSC Targets -->
-          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
-            <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">UPSC CSE Targets</div>
-            <div class="grid grid-cols-3 gap-2">
-              <label class="text-xs text-slate-300">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">UPSC CSE Targets</p>
+            <div class="grid grid-cols-3 gap-2.5">
+              <label class="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Maths (/500)
                 <input id="tgt-maths" type="number" step="1" min="0" max="500"
-                  class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-sm text-white focus:border-sky-500 outline-none" />
+                  class="mt-1 w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </label>
-              <label class="text-xs text-slate-300">
+              <label class="text-xs font-medium text-slate-700 dark:text-slate-300">
                 GS+Essay (/1250)
                 <input id="tgt-gs" type="number" step="1" min="0" max="1250"
-                  class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-sm text-white focus:border-sky-500 outline-none" />
+                  class="mt-1 w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </label>
-              <label class="text-xs text-slate-300">
+              <label class="text-xs font-medium text-slate-700 dark:text-slate-300">
                 Prelims Date
                 <input id="tgt-prelims-date" type="date"
-                  class="mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-1.5 py-1.5 text-xs text-white focus:border-sky-500 outline-none" />
+                  class="mt-1 w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-1.5 py-1.5 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </label>
             </div>
-            <div id="upsc-target-summary" class="text-xs text-slate-300 pt-1"></div>
+            <p id="upsc-target-summary" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
           </div>
         </div>
       </div>
 
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70">
-          <div class="text-xs text-slate-400">Prelims Countdown</div>
-          <div id="card-countdown" class="text-2xl font-bold text-sky-400 mt-1">--</div>
-          <div id="card-prelims-date" class="text-[11px] text-slate-500 mt-0.5">2030-05-15</div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Maths Optional</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-maths-pct" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</span>
+            <span id="card-maths-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="card-maths-bar" class="progress-fill h-2 rounded-full bg-emerald-500" style="width:0%"></div>
+          </div>
+          <p id="card-maths-target-lbl" class="text-[10px] text-slate-400 mt-1.5">Target: 380/500</p>
         </div>
-        <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70">
-          <div class="text-xs text-slate-400">Maths Optional</div>
-          <div id="card-maths-prog" class="text-2xl font-bold text-emerald-400 mt-1">0%</div>
-          <div id="card-maths-target" class="text-[11px] text-slate-500 mt-0.5">Target: 380/500</div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">GS I–IV</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-gs-pct" class="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">0%</span>
+            <span id="card-gs-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="card-gs-bar" class="progress-fill h-2 rounded-full bg-sky-500" style="width:0%"></div>
+          </div>
+          <p id="card-gs-target-lbl" class="text-[10px] text-slate-400 mt-1.5">Target: 560/1250</p>
         </div>
-        <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70">
-          <div class="text-xs text-slate-400">GS I–IV & Essay</div>
-          <div id="card-gs-prog" class="text-2xl font-bold text-amber-400 mt-1">0%</div>
-          <div id="card-gs-target" class="text-[11px] text-slate-500 mt-0.5">Target: 560/1250</div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall CGPA</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-sgpa-val" class="text-2xl sm:text-3xl font-extrabold text-amber-500">--</span>
+            <span id="card-sgpa-target-lbl" class="text-[11px] text-slate-500 dark:text-slate-400">Target: 9.50</span>
+          </div>
+          <p id="card-sgpa-mode" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 truncate">3-Test Average</p>
         </div>
-        <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70">
-          <div class="text-xs text-slate-400">Daily Streak</div>
-          <div id="card-streak" class="text-2xl font-bold text-purple-400 mt-1">0 days</div>
-          <button id="btn-complete-day" class="mt-1 text-[11px] text-sky-400 hover:underline">+ Mark Today Done</button>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Streak</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-streak" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</span>
+            <span class="text-xs font-semibold text-amber-500">🔥 days</span>
+          </div>
+          <p id="card-last-streak" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 truncate">Not logged today</p>
         </div>
       </div>
 
       <!-- Daily 3-Slot Lock -->
-      <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-white">🔒 Today's 3-Slot Lock</h2>
-          <span class="text-xs text-slate-400">Zero decision fatigue</span>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Daily 3-Slot Lock</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Zero decision fatigue — lock your 3 non-negotiables for today.</p>
+          </div>
+          <span id="slot-status-badge" class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+            0 / 3 Done Today
+          </span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <label class="block p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <span class="text-[11px] font-semibold text-sky-400 uppercase">Slot 1 • Maths Optional (45–60m)</span>
-            <input id="slot-1" type="text" placeholder="e.g., ODEs: Clairaut's + 2 PYQs"
-              class="mt-1.5 w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm text-white outline-none focus:border-sky-500" />
-          </label>
-          <label class="block p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <span class="text-[11px] font-semibold text-emerald-400 uppercase">Slot 2 • MSRIT College Study</span>
-            <input id="slot-2" type="text" placeholder="e.g., C Programming / Engg Maths"
-              class="mt-1.5 w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm text-white outline-none focus:border-emerald-500" />
-          </label>
-          <label class="block p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <span class="text-[11px] font-semibold text-amber-400 uppercase">Slot 3 • GS / Answer Writing</span>
-            <input id="slot-3" type="text" placeholder="e.g., Polity: Fundamental Rights"
-              class="mt-1.5 w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm text-white outline-none focus:border-amber-500" />
-          </label>
+
+        <div class="space-y-3 mt-4">
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <input id="slot1-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <label for="slot1-text" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Slot 1 (45–60 min) · Maths Optional</label>
+              <input id="slot1-text" type="text" placeholder="e.g., ODE: Clairaut's equation + 5 PYQs"
+                class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <input id="slot2-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-sky-500 focus:ring-sky-500 cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <label id="slot2-label" for="slot2-text" class="block text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Slot 2 (College) · MSRIT B.E. Civil / 9.5 SGPA</label>
+              <input id="slot2-text" type="text" placeholder="e.g., C Programming (PLC14) & Chemistry (CYV12) CIE 3 revision"
+                class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <input id="slot3-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-violet-500 focus:ring-violet-500 cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <label for="slot3-text" class="block text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Slot 3 (GS / Answer Writing) · GS Topic or Newspaper</label>
+              <input id="slot3-text" type="text" placeholder="e.g., The Hindu editorial + Polity FR notes"
+                class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-5">
+          <p id="streak-feedback" class="text-xs text-slate-500 dark:text-slate-400">
+            Finish your slots and lock in today's streak!
+          </p>
+          <button id="complete-day-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed">
+            Complete Today & +1 Streak 🔥
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- ================= MASTER SYLLABUS TAB ================= -->
-    <section id="tab-syllabus" class="tab-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex gap-2 overflow-x-auto pb-1">
-          <button data-subtab="maths1" class="subtab-btn active px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900">Maths Paper-I</button>
-          <button data-subtab="maths2" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900">Maths Paper-II</button>
-          <button data-subtab="gs" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900">GS I–IV & Essay</button>
-          <button data-subtab="csat" class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900">CSAT</button>
-        </div>
-        <div class="flex items-center gap-2">
-          <input id="syllabus-search" type="text" placeholder="Search topic or tag (e.g. CV31)..."
-            class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white outline-none focus:border-sky-500" />
-        </div>
-      </div>
-      <div id="syllabus-container" class="space-y-2"></div>
-    </section>
-
-    <!-- ================= MSRIT SGPA / CGPA TAB ================= -->
-    <section id="tab-sgpa" class="tab-panel hidden space-y-4">
-      <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 class="text-sm font-bold text-white">🎓 MSRIT B.E. Civil Engineering — Sem 1 to 8 Tracker</h2>
-          <p class="text-xs text-slate-400">Enter SGPA & Credits for each semester to calculate live Cumulative CGPA against your custom target.</p>
-        </div>
-        <div class="text-right">
-          <div class="text-xs text-slate-400">Calculated CGPA</div>
-          <div id="live-cgpa" class="text-2xl font-bold text-emerald-400">0.00</div>
-          <div id="cgpa-gap" class="text-xs text-slate-400">Target: 9.50</div>
-        </div>
-      </div>
-      <div id="semesters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-    </section>
-
-    <!-- ================= ERROR LOG TAB ================= -->
-    <section id="tab-errors" class="tab-panel hidden space-y-4">
-      <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70 space-y-3">
-        <h2 class="text-sm font-bold text-rose-400">⚠️ Add Mistake / Formula Trap</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <input id="err-topic" type="text" placeholder="Chapter / Topic (e.g. ODEs)"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white outline-none focus:border-rose-500" />
-          <input id="err-mistake" type="text" placeholder="What went wrong?"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white outline-none focus:border-rose-500" />
-          <input id="err-fix" type="text" placeholder="Correct rule / fix"
-            class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-1.5 text-sm text-white outline-none focus:border-emerald-500" />
-        </div>
-        <button id="btn-add-error" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white">
-          + Save Error Log
+    <!-- ===================================================
+         MODULE 2: MASTER SYLLABUS TRACKER
+         =================================================== -->
+    <section id="view-syllabus" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-subtab="p1" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">
+          Maths Paper-I
+        </button>
+        <button data-subtab="p2" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          Maths Paper-II
+        </button>
+        <button data-subtab="gs" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          GS I–IV & Essay
+        </button>
+        <button data-subtab="csat" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          CSAT
         </button>
       </div>
-      <div id="error-list" class="space-y-2"></div>
-    </section>
 
-    <!-- ================= REVIEW & BACKUP TAB ================= -->
-    <section id="tab-backup" class="tab-panel hidden space-y-4">
-      <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70 space-y-3">
-        <h2 class="text-sm font-bold text-sky-400">💾 Backup & Sync (Phone ↔ Laptop)</h2>
-        <p class="text-xs text-slate-400">Everything is saved automatically in your browser's <code>localStorage</code>. Export a JSON file every Sunday so you never lose data.</p>
-        <div class="flex flex-wrap gap-2">
-          <button id="btn-export-json" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white">⬇️ Export JSON Backup</button>
-          <label class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white cursor-pointer">
-            ⬆️ Import JSON Backup
-            <input id="input-import-json" type="file" accept=".json" class="hidden" />
-          </label>
-          <button id="btn-reset-revs" class="px-4 py-2 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-xs font-semibold text-amber-300">
-            ↺ Reset All Revision Counts
-          </button>
-          <button id="btn-reset-all" class="px-4 py-2 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-xs font-semibold text-rose-300">
-            🗑️ Reset All Data
-          </button>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="syl-search" type="text" placeholder="Search sub-topics, MSRIT codes (26MAV11, CV31, CV41)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2" id="syl-filters">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white">All</button>
+          <button data-filter="msrit" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">🎓 MSRIT Overlap Only</button>
+          <button data-filter="not-started" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Not Started</button>
+          <button data-filter="in-progress" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">In Progress</button>
+          <button data-filter="revision" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Revision</button>
+          <button data-filter="mastered" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Mastered</button>
         </div>
       </div>
 
-      <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/70 space-y-2">
-        <h2 class="text-sm font-bold text-emerald-400">✅ Sunday Weekly Review Checklist</h2>
-        <div id="sunday-checklist" class="space-y-1.5 text-xs"></div>
-      </div>
+      <div id="syllabus-list" class="space-y-4"></div>
     </section>
 
-  </main>
-
-  <script>
-    const STORAGE_KEY = 'upsc_2030_command_center_v2';
-
-    const SYLLABUS_DATA = {
-      maths1: [
-        { id: 'm1-la', title: 'Linear Algebra', tag: '26MAV11 • High Priority' },
-        { id: 'm1-calc', title: 'Calculus (Diff & Integral)', tag: '26MAV11 • High Priority' },
-        { id: 'm1-3d', title: 'Analytic Geometry (2D & 3D)', tag: 'Paper-I' },
-        { id: 'm1-ode', title: 'Ordinary Differential Equations (ODE)', tag: 'CV31 • High Priority' },
-        { id: 'm1-dyn', title: 'Dynamics & Statics', tag: 'Paper-I' },
-        { id: 'm1-vec', title: 'Vector Analysis', tag: '26MAV11' }
-      ],
-      maths2: [
-        { id: 'm2-mod', title: 'Modern Algebra (Groups & Rings)', tag: 'High Priority' },
-        { id: 'm2-real', title: 'Real Analysis', tag: 'Paper-II' },
-        { id: 'm2-comp', title: 'Complex Analysis', tag: 'CV41' },
-        { id: 'm2-lpp', title: 'Linear Programming (LPP)', tag: 'High Priority' },
-        { id: 'm2-pde', title: 'Partial Differential Equations (PDE)', tag: 'CV31 • High Priority' },
-        { id: 'm2-num', title: 'Numerical Analysis & Computer Prog', tag: 'CV41' },
-        { id: 'm2-fd', title: 'Mechanics & Fluid Dynamics', tag: 'Civil Overlap' }
-      ],
-      gs: [
-        { id: 'gs1-hist', title: 'GS-I: History, Art & Culture', tag: 'GS I' },
-        { id: 'gs1-geo', title: 'GS-I: Geography & Society', tag: 'GS I' },
-        { id: 'gs2-pol', title: 'GS-II: Polity, Constitution & Governance', tag: 'GS II' },
-        { id: 'gs2-ir', title: 'GS-II: International Relations', tag: 'GS II' },
-        { id: 'gs3-econ', title: 'GS-III: Economy & Agriculture', tag: 'GS III' },
-        { id: 'gs3-env', title: 'GS-III: Environment, Sci-Tech & Security', tag: 'GS III' },
-        { id: 'gs4-eth', title: 'GS-IV: Ethics, Integrity & Case Studies', tag: 'GS IV' },
-        { id: 'essay-1', title: 'Essay Writing Practice', tag: '250 Marks' }
-      ],
-      csat: [
-        { id: 'csat-rc', title: 'Reading Comprehension', tag: 'Qualifying' },
-        { id: 'csat-quant', title: 'Basic Numeracy & Quant', tag: 'Qualifying' },
-        { id: 'csat-lr', title: 'Logical Reasoning & Data Interpretation', tag: 'Qualifying' }
-      ]
-    };
-
-    const SUNDAY_ITEMS = [
-      'Revised all active Maths Optional formulas & Error Log',
-      'Solved timed PYQs for this week’s chapter',
-      'Updated MSRIT attendance & CIE/exam targets',
-      'Exported weekly JSON backup file'
-    ];
-
-    const defaultState = {
-      targets: { sgpa: 9.5, cgpa: 9.5, maths: 380, gs: 560, prelimsDate: '2030-05-15' },
-      streak: 0,
-      slots: { s1: '', s2: '', s3: '' },
-      topics: {},
-      semesters: Array.from({ length: 8 }, (_, i) => ({ sem: i + 1, sgpa: '', credits: 20 })),
-      errors: [
-        { id: 1, topic: 'ODEs (Clairaut)', mistake: 'Forgot to check p-discriminant for singular solution', fix: 'Always differentiate w.r.t p and eliminate p for singular solution.' }
-      ],
-      sunday: {},
-      theme: 'dark'
-    };
-
-    let state = loadState();
-    let currentSubtab = 'maths1';
-
-    function loadState() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (!raw) return structuredClone(defaultState);
-        return {
-          ...structuredClone(defaultState),
-          ...raw,
-          targets: { ...defaultState.targets, ...(raw.targets || {}) },
-          slots: { ...defaultState.slots, ...(raw.slots || {}) }
-        };
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const status = document.getElementById('target-save-status');
-      if (status) {
-        status.textContent = 'Saved ✓';
-        status.classList.remove('opacity-40');
-        setTimeout(() => status.classList.add('opacity-40'), 1000);
-      }
-    }
-
-    function getTopic(id) {
-      if (!state.topics[id]) state.topics[id] = { done: false, pyq: false, rev: 0, lastRev: '' };
-      return state.topics[id];
-    }
-
-    function renderTargets() {
-      const t = state.targets;
-      document.getElementById('tgt-sgpa').value = t.sgpa;
-      document.getElementById('tgt-cgpa').value = t.cgpa;
-      document.getElementById('tgt-maths').value = t.maths;
-      document.getElementById('tgt-gs').value = t.gs;
-      document.getElementById('tgt-prelims-date').value = t.prelimsDate;
-      updateTargetSummaries();
-    }
-
-    function updateTargetSummaries() {
-      const t = state.targets;
-      document.getElementById('msrit-target-summary').innerHTML =
-        `Active goal: <span class="text-sky-400 font-semibold">${Number(t.sgpa).toFixed(2)} SGPA</span> | <span class="text-emerald-400 font-semibold">${Number(t.cgpa).toFixed(2)} CGPA</span>`;
-
-      const totalMains = Number(t.maths) + Number(t.gs);
-      const today = new Date();
-      const targetDate = new Date((t.prelimsDate || '2030-05-15') + 'T00:00:00');
-      const diffDays = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
-      const cdText = isNaN(diffDays) ? '--' : (diffDays >= 0 ? `${diffDays} days left` : `${Math.abs(diffDays)}d passed`);
-
-      document.getElementById('upsc-target-summary').innerHTML =
-        `Mains Target: <span class="text-amber-400 font-semibold">${totalMains}/1750</span> • Prelims: <span class="text-sky-400 font-semibold">${cdText}</span>`;
-
-      document.getElementById('header-countdown').textContent = cdText;
-      document.getElementById('card-countdown').textContent = isNaN(diffDays) ? '--' : diffDays;
-      document.getElementById('card-prelims-date').textContent = t.prelimsDate || '2030-05-15';
-      document.getElementById('card-maths-target').textContent = `Target: ${t.maths}/500`;
-      document.getElementById('card-gs-target').textContent = `Target: ${t.gs}/1250`;
-
-      renderSGPA();
-    }
-
-    function renderKPIs() {
-      const mathsIds = [...SYLLABUS_DATA.maths1, ...SYLLABUS_DATA.maths2].map(x => x.id);
-      const mathsDone = mathsIds.filter(id => getTopic(id).done).length;
-      document.getElementById('card-maths-prog').textContent = Math.round((mathsDone / mathsIds.length) * 100) + '%';
-
-      const gsIds = SYLLABUS_DATA.gs.map(x => x.id);
-      const gsDone = gsIds.filter(id => getTopic(id).done).length;
-      document.getElementById('card-gs-prog').textContent = Math.round((gsDone / gsIds.length) * 100) + '%';
-
-      document.getElementById('card-streak').textContent = `${state.streak} days`;
-      document.getElementById('slot-1').value = state.slots.s1 || '';
-      document.getElementById('slot-2').value = state.slots.s2 || '';
-      document.getElementById('slot-3').value = state.slots.s3 || '';
-    }
-
-    function renderSyllabus() {
-      const q = (document.getElementById('syllabus-search').value || '').toLowerCase();
-      const list = (SYLLABUS_DATA[currentSubtab] || []).filter(item =>
-        item.title.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q)
-      );
-      const container = document.getElementById('syllabus-container');
-      container.innerHTML = list.map(item => {
-        const s = getTopic(item.id);
-        return `
-          <div class="p-3 rounded-xl border border-slate-800 bg-slate-900/70 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-[200px]">
-              <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleDone('${item.id}')" class="w-4 h-4 accent-emerald-500 cursor-pointer" />
-              <div>
-                <div class="text-sm font-semibold ${s.done ? 'line-through text-slate-500' : 'text-white'}">${item.title}</div>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-400">${item.tag}</span>
-                  ${s.lastRev ? `<span class="text-[10px] text-slate-400">Last rev: ${s.lastRev}</span>` : ''}
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="flex items-center gap-1 text-xs text-slate-300 px-2 py-1 rounded-lg bg-slate-950/60 border border-slate-800 cursor-pointer">
-                <input type="checkbox" ${s.pyq ? 'checked' : ''} onchange="togglePYQ('${item.id}')" class="accent-amber-500" />
-                PYQ
-              </label>
-              <div class="inline-flex items-center rounded-lg border border-slate-700 bg-slate-950 overflow-hidden">
-                <button onclick="updateRev('${item.id}', -1)" title="Decrease" class="px-2 py-1 text-xs hover:bg-slate-800 text-slate-300">−</button>
-                <span class="px-2 py-1 text-xs font-semibold tabular-nums text-sky-400">Rev: ${s.rev || 0}</span>
-                <button onclick="updateRev('${item.id}', 1)" title="Increase" class="px-2 py-1 text-xs hover:bg-slate-800 text-emerald-400">+</button>
-                <button onclick="resetRev('${item.id}')" title="Reset" class="px-2 py-1 text-xs hover:bg-rose-950/60 text-rose-400 border-l border-slate-700">↺</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('') || `<div class="text-xs text-slate-500 p-4">No topics match your search.</div>`;
-    }
-
-    function toggleDone(id) { getTopic(id).done = !getTopic(id).done; saveState(); renderSyllabus(); renderKPIs(); }
-    function togglePYQ(id) { getTopic(id).pyq = !getTopic(id).pyq; saveState(); renderSyllabus(); }
-    function updateRev(id, delta) {
-      const s = getTopic(id);
-      s.rev = Math.max(0, (s.rev || 0) + delta);
-      s.lastRev = delta > 0 ? new Date().toLocaleDateString('en-IN') : (s.rev === 0 ? '' : s.lastRev);
-      saveState(); renderSyllabus();
-    }
-    function resetRev(id) {
-      const s = getTopic(id);
-      s.rev = 0; s.lastRev = '';
-      saveState(); renderSyllabus();
-    }
-
-    function renderSGPA() {
-      const grid = document.getElementById('semesters-grid');
-      if (!grid) return;
-      let totalWeighted = 0, totalCredits = 0;
-      grid.innerHTML = state.semesters.map((sem, idx) => {
-        const g = parseFloat(sem.sgpa);
-        const c = parseFloat(sem.credits) || 0;
-        if (!isNaN(g) && c > 0) { totalWeighted += g * c; totalCredits += c; }
-        return `
-          <div class="p-3 rounded-xl border border-slate-800 bg-slate-900/70 space-y-2">
-            <div class="text-xs font-bold text-sky-400">Semester ${sem.sem}</div>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="text-[11px] text-slate-400">SGPA
-                <input type="number" step="0.01" min="0" max="10" value="${sem.sgpa}"
-                  oninput="updateSem(${idx}, 'sgpa', this.value)"
-                  class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white outline-none focus:border-sky-500" />
-              </label>
-              <label class="text-[11px] text-slate-400">Credits
-                <input type="number" step="1" min="0" max="40" value="${sem.credits}"
-                  oninput="updateSem(${idx}, 'credits', this.value)"
-                  class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs text-white outline-none focus:border-sky-500" />
-              </label>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const cgpa = totalCredits > 0 ? (totalWeighted / totalCredits) : 0;
-      document.getElementById('live-cgpa').textContent = cgpa.toFixed(2);
-      const target = parseFloat(state.targets.cgpa) || 0;
-      const diff = cgpa - target;
-      const gapEl = document.getElementById('cgpa-gap');
-      gapEl.textContent = totalCredits === 0
-        ? `Target: ${target.toFixed(2)}`
-        : `Target: ${target.toFixed(2)} (${diff >= 0 ? '+' : ''}${diff.toFixed(2)})`;
-      gapEl.className = `text-xs ${diff >= 0 ? 'text-emerald-400' : 'text-amber-400'}`;
-    }
-
-    function updateSem(idx, field, val) {
-      state.semesters[idx][field] = val;
-      saveState();
-      renderSGPA();
-    }
-
-    function renderErrors() {
-      const list = document.getElementById('error-list');
-      list.innerHTML = state.errors.map(err => `
-        <div class="p-3 rounded-xl border border-slate-800 bg-slate-900/70 flex justify-between gap-3">
-          <div class="space-y-1">
-            <span class="text-xs font-bold text-rose-400">${err.topic}</span>
-            <p class="text-xs text-slate-200"><b>Mistake:</b> ${err.mistake}</p>
-            <p class="text-xs text-emerald-400"><b>Fix:</b> ${err.fix}</p>
-          </div>
-          <button onclick="deleteError(${err.id})" class="text-xs text-slate-500 hover:text-rose-400 self-start">✕</button>
+    <!-- ===================================================
+         MODULE 2.5: MSRIT SEM 1–8 SGPA & CGPA CALCULATOR
+         =================================================== -->
+    <section id="view-sgpa" class="hidden space-y-5">
+      <!-- Top Banner: Mode + Current Sem SGPA + Cumulative CGPA -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">MSRIT B.E. Civil — Sem 1 to Sem 8 SGPA & CGPA Tracker</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Switch semesters below, add subjects for upcoming semesters, and edit <strong>CIE 3 (/30)</strong> & <strong>SEE (/50)</strong> for live calculations.
+          </p>
+          <p id="sgpa-target-gap" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-1"></p>
         </div>
-      `).join('') || `<div class="text-xs text-slate-500">No errors logged yet.</div>`;
-    }
-
-    function deleteError(id) {
-      state.errors = state.errors.filter(e => e.id !== id);
-      saveState(); renderErrors();
-    }
-
-    function renderSunday() {
-      const el = document.getElementById('sunday-checklist');
-      el.innerHTML = SUNDAY_ITEMS.map((text, i) => `
-        <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/60 border border-slate-800 cursor-pointer">
-          <input type="checkbox" ${state.sunday[i] ? 'checked' : ''} onchange="toggleSunday(${i})" class="accent-emerald-500" />
-          <span class="${state.sunday[i] ? 'line-through text-slate-500' : 'text-slate-200'}">${text}</span>
-        </label>
-      `).join('');
-    }
-    function toggleSunday(i) { state.sunday[i] = !state.sunday[i]; saveState(); renderSunday(); }
-
-    // Wire events
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
-      });
-    });
-
-    document.querySelectorAll('.subtab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentSubtab = btn.dataset.subtab;
-        renderSyllabus();
-      });
-    });
-
-    document.getElementById('syllabus-search').addEventListener('input', renderSyllabus);
-
-    ['tgt-sgpa', 'tgt-cgpa', 'tgt-maths', 'tgt-gs', 'tgt-prelims-date'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        state.targets = {
-          sgpa: parseFloat(document.getElementById('tgt-sgpa').value) || 0,
-          cgpa: parseFloat(document.getElementById('tgt-cgpa').value) || 0,
-          maths: parseInt(document.getElementById('tgt-maths').value, 10) || 0,
-          gs: parseInt(document.getElementById('tgt-gs').value, 10) || 0,
-          prelimsDate: document.getElementById('tgt-prelims-date').value || '2030-05-15'
-        };
-        saveState();
-        updateTargetSummaries();
-      });
-    });
-
-    ['slot-1', 'slot-2', 'slot-3'].forEach((id, i) => {
-      document.getElementById(id).addEventListener('input', (e) => {
-        state.slots['s' + (i + 1)] = e.target.value;
-        saveState();
-      });
-    });
-
-    document.getElementById('btn-complete-day').addEventListener('click', () => {
-      state.streak = (state.streak || 0) + 1;
-      saveState(); renderKPIs();
-    });
-
-    document.getElementById('btn-add-error').addEventListener('click', () => {
-      const topic = document.getElementById('err-topic').value.trim();
-      const mistake = document.getElementById('err-mistake').value.trim();
-      const fix = document.getElementById('err-fix').value.trim();
-      if (!topic || !mistake) return;
-      state.errors.unshift({ id: Date.now(), topic, mistake, fix: fix || 'Review chapter notes' });
-      document.getElementById('err-topic').value = '';
-      document.getElementById('err-mistake').value = '';
-      document.getElementById('err-fix').value = '';
-      saveState(); renderErrors();
-    });
-
-    document.getElementById('btn-export-json').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `upsc_2030_backup_${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    });
-
-    document.getElementById('input-import-json').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          state = { ...structuredClone(defaultState), ...JSON.parse(reader.result) };
-          saveState();
-          renderTargets(); renderKPIs(); renderSyllabus(); renderSGPA(); renderErrors(); renderSunday();
-          alert('Backup imported successfully!');
-        } catch {
-          alert('Invalid JSON backup file.');
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('btn-reset-revs').addEventListener('click', () => {
-      if (!confirm('Reset all revision counts to 0?')) return;
-      Object.values(state.topics).forEach(t => { t.rev = 0; t.lastRev = ''; });
-      saveState(); renderSyllabus();
-    });
-
-    document.getElementById('btn-reset-all').addEventListener('click', () => {
-      if (!confirm('Delete ALL saved data and reset tracker?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = structuredClone(defaultState);
-      renderTargets(); renderKPIs(); renderSyllabus(); renderSGPA(); renderErrors(); renderSunday();
-    });
-
-    document.getElementById('theme-toggle').addEventListener('click', (e) => {
-      const html = document.documentElement;
-      const isDark = html.classList.toggle('dark');
-      if (isDark) {
-        document.body.className = 'bg-slate-950 text-slate-100 min-h-screen';
-        e.target.textContent = '☀️ Light';
-      } else {
-        document.body.className = 'bg-slate-100 text-slate-900 min-h-screen';
-        e.target.textContent = '🌙 Dark';
-      }
-    });
-
-    // Initial render
-    renderTargets();
-    renderKPIs();
-    renderSyllabus();
-    renderSGPA();
-    renderErrors();
-    renderSunday();
-  </script>
-</body>
-</html>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2">
+            <label for="sgpa-mode-select" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Mode:</label>
+            <select id="sgpa-mode-select" class="px-3 py-2 rounded-xl text-xs font-semibold
