@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UPSC CSE Maths Optional Tracker — Nikhilesh Kumar Singh</title>
+  <title>UPSC CSE 2030 Command Center — Nikhilesh Kumar Singh</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
@@ -17,15 +17,6 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
           }
         }
       }
@@ -35,11 +26,10 @@
     body {
       font-family: 'Inter', sans-serif;
     }
-    /* Smooth progress bar transitions */
     .progress-fill {
       transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    /* Custom scrollbar for clean aesthetic */
+    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -48,13 +38,13 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #475569;
       border-radius: 9999px;
     }
-    .dark ::-webkit-scrollbar-thumb {
-      background: #475569;
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
     }
-    /* Subtle accordion transition */
+    /* Accordion */
     .chevron {
       transition: transform 0.2s ease;
     }
@@ -64,526 +54,880 @@
     .collapsed .topic-body {
       display: none;
     }
+    /* Hide horizontal scrollbar on tab bars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- Toast / Message Box (No alert/confirm) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 border border-slate-700 dark:border-slate-200">
     <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
     </svg>
-    <span id="toast-msg">Copied to clipboard!</span>
+    <span id="toast-msg">Saved!</span>
   </div>
 
-  <!-- Custom Reset Confirmation Modal -->
-  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <!-- Custom Reset Confirmation Modal (No alert/confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
-      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Progress?</h3>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Command Center Data?</h3>
       <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-        This will clear all completed checkboxes and revision statuses saved in your browser for Nikhilesh's UPSC 2030 Maths Optional tracker. This action cannot be undone.
+        This will permanently delete all syllabus progress, revision counts, PYQ ticks, daily streaks, error logs, and weekly review checks from this browser. Export a JSON backup first if you want to keep a copy.
       </p>
       <div class="flex justify-end gap-3 mt-6">
         <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
           Cancel
         </button>
         <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
-          Yes, Reset Everything
+          Yes, Reset All Data
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Main Container -->
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <!-- Custom Reset Revisions Confirmation Modal (No alert/confirm) -->
+  <div id="reset-revs-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Revision Counts?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
+        This will set every sub-topic's revision count back to <strong>0</strong> and clear all "Last Revised" dates. Your completion statuses, PYQ ticks, daily streak, and error logs will stay completely safe.
+      </p>
+      <div class="flex justify-end gap-3 mt-6">
+        <button id="cancel-reset-revs-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Cancel
+        </button>
+        <button id="confirm-reset-revs-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700 transition">
+          Yes, Reset Revisions
+        </button>
+      </div>
+    </div>
+  </div>
 
-    <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-      <div>
-        <div class="flex flex-wrap items-center gap-2 mb-1.5">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
-            UPSC CSE 2030
-          </span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-            Target: 380+ / 500
-          </span>
-          <span id="countdown-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
-            Prelims: May 15, 2030
-          </span>
+  <!-- Sticky Top App Header -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md shrink-0">
+          NK
         </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          Mathematics Optional Tracker
-        </h1>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Curated for <strong class="text-slate-800 dark:text-slate-200">Nikhilesh Kumar Singh</strong> · B.E. Civil Engineering (MSRIT) overlap mapped
-        </p>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+            UPSC CSE 2030 Command Center
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            Nikhilesh Kumar Singh · IAS 1st Pref · Maths 380+ · MSRIT 9.5 SGPA
+          </p>
+        </div>
       </div>
 
-      <!-- Theme Toggle & Actions -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="theme-toggle" title="Toggle Dark/Light Mode" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition">
-          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="header-countdown" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+          -- days to Prelims
+        </span>
+        <button id="theme-toggle" title="Toggle Dark/Light Mode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
-          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
-          <span class="hidden sm:inline">Theme</span>
         </button>
-
-        <button id="export-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span>Copy Summary</span>
-        </button>
-
-        <button id="reset-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 shadow-sm transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>Reset</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Progress Dashboard Cards -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-      <!-- Overall -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall Syllabus</span>
-          <span id="overall-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">0 / 0</span>
-        </div>
-        <div class="flex items-baseline gap-2 mt-2">
-          <span id="overall-pct" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0%</span>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Completed</span>
-        </div>
-        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 mt-3 overflow-hidden">
-          <div id="overall-bar" class="progress-fill bg-indigo-600 dark:bg-indigo-500 h-2.5 rounded-full" style="width: 0%"></div>
-        </div>
-        <div id="status-breakdown" class="flex flex-wrap gap-x-3 gap-y-1 mt-3 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-          <!-- Filled via JS -->
-        </div>
-      </div>
-
-      <!-- Paper-I -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Paper-I (250 Marks)</span>
-          <span id="p1-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">0 / 0</span>
-        </div>
-        <div class="flex items-baseline gap-2 mt-2">
-          <span id="p1-pct" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</span>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Sec A + Sec B</span>
-        </div>
-        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 mt-3 overflow-hidden">
-          <div id="p1-bar" class="progress-fill bg-emerald-500 h-2.5 rounded-full" style="width: 0%"></div>
-        </div>
-        <p class="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
-          Linear Algebra, Calculus, 3D, ODE, Dynamics & Statics, Vector Analysis
-        </p>
-      </div>
-
-      <!-- Paper-II -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Paper-II (250 Marks)</span>
-          <span id="p2-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">0 / 0</span>
-        </div>
-        <div class="flex items-baseline gap-2 mt-2">
-          <span id="p2-pct" class="text-3xl font-extrabold text-sky-600 dark:text-sky-400">0%</span>
-          <span class="text-xs text-slate-500 dark:text-slate-400">Sec A + Sec B</span>
-        </div>
-        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 mt-3 overflow-hidden">
-          <div id="p2-bar" class="progress-fill bg-sky-500 h-2.5 rounded-full" style="width: 0%"></div>
-        </div>
-        <p class="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
-          Modern Algebra, Real & Complex Analysis, LPP, PDE, Numerical, Mechanics
-        </p>
-      </div>
-    </section>
-
-    <!-- Search & Quick Filter Bar -->
-    <section class="mt-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center gap-4">
-      <!-- Search -->
-      <div class="relative flex-1">
-        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-        </svg>
-        <input id="search-input" type="text" placeholder="Search any sub-topic (e.g., Cayley, Laplace, Residue, Simplex)..."
-          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
-      </div>
-
-      <!-- Filter Pills -->
-      <div class="flex flex-wrap items-center gap-2" id="filter-buttons">
-        <button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white">
-          All
-        </button>
-        <button data-filter="not-started" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
-          Not Started
-        </button>
-        <button data-filter="revision" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
-          Revision Needed
-        </button>
-        <button data-filter="completed" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
-          Completed
-        </button>
-        <button data-filter="msrit" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/50">
-          🎓 MSRIT Overlap
-        </button>
-      </div>
-    </section>
-
-    <!-- Collapse / Expand All Controls -->
-    <div class="flex items-center justify-between mt-6 mb-2 px-1">
-      <p class="text-xs text-slate-500 dark:text-slate-400">
-        Tip: Click a checkbox to mark <strong class="text-slate-700 dark:text-slate-300">Completed</strong>, or click the status badge to cycle <strong class="text-slate-700 dark:text-slate-300">Not Started → Revision Needed → Mastered</strong>.
-      </p>
-      <div class="flex gap-2 shrink-0">
-        <button id="expand-all-btn" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Expand All</button>
-        <span class="text-slate-300 dark:text-slate-700">|</span>
-        <button id="collapse-all-btn" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Collapse All</button>
       </div>
     </div>
 
-    <!-- Syllabus Content Container -->
-    <main id="syllabus-container" class="space-y-8 mt-4">
-      <!-- Dynamically populated by JavaScript -->
-    </main>
-
-    <!-- Empty State -->
-    <div id="empty-state" class="hidden text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl mt-6">
-      <p class="text-base font-semibold text-slate-700 dark:text-slate-300">No sub-topics match your current search or filter.</p>
-      <button id="clear-filters-btn" class="mt-3 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
-        Show All Topics
+    <!-- Main Module Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto no-scrollbar border-t border-slate-100 dark:border-slate-900">
+      <button data-nav="dashboard" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-indigo-500 text-indigo-600 dark:text-indigo-400">
+        Today's Dashboard
       </button>
-    </div>
+      <button data-nav="syllabus" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        Master Syllabus
+      </button>
+      <button data-nav="errors" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        Error Log & Formulas
+      </button>
+      <button data-nav="review" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        Weekly Review & Backup
+      </button>
+      <button data-nav="ai" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        ✨ AI Mentor
+      </button>
+    </nav>
+  </header>
 
-    <!-- Footer -->
-    <footer class="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
-      All progress is automatically saved in your browser's <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">localStorage</code>. Built for UPSC CSE 2030 Mathematics Optional preparation.
-    </footer>
-  </div>
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-16">
+
+    <!-- ===================================================
+         MODULE 1: TODAY'S DASHBOARD
+         =================================================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Hero Countdown Banner -->
+      <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-indigo-200">Mission Target · Prelims May 15, 2030</p>
+            <div class="flex items-baseline gap-3 mt-1">
+              <span id="dash-days" class="text-4xl sm:text-5xl font-extrabold tracking-tight">----</span>
+              <span class="text-base sm:text-lg font-medium text-indigo-100">days remaining</span>
+            </div>
+            <p id="dash-today-date" class="text-xs text-indigo-200 mt-1.5"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button data-jump="syllabus" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm">
+              Open Maths Optional →
+            </button>
+            <button data-jump="errors" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+              Error Log
+            </button>
+            <button data-jump="review" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+              Backup Data
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Overall Progress Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Maths Optional</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-maths-pct" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</span>
+            <span id="card-maths-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="card-maths-bar" class="progress-fill h-2 rounded-full bg-emerald-500" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">GS I–IV</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-gs-pct" class="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">0%</span>
+            <span id="card-gs-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="card-gs-bar" class="progress-fill h-2 rounded-full bg-sky-500" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Essay & CSAT</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-ec-pct" class="text-2xl sm:text-3xl font-extrabold text-violet-600 dark:text-violet-400">0%</span>
+            <span id="card-ec-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="card-ec-bar" class="progress-fill h-2 rounded-full bg-violet-500" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Streak</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-streak" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</span>
+            <span class="text-xs font-semibold text-amber-500">🔥 days</span>
+          </div>
+          <p id="card-last-streak" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 truncate">Not logged today</p>
+        </div>
+      </div>
+
+      <!-- Daily 3-Slot Lock -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Daily 3-Slot Lock</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Zero decision fatigue — lock your 3 non-negotiables for today.</p>
+          </div>
+          <span id="slot-status-badge" class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+            0 / 3 Done Today
+          </span>
+        </div>
+
+        <div class="space-y-3 mt-4">
+          <!-- Slot 1 -->
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <input id="slot1-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <label for="slot1-text" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Slot 1 (45–60 min) · Maths Optional</label>
+              <input id="slot1-text" type="text" placeholder="e.g., ODE: Clairaut's equation + 5 PYQs"
+                class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
+            </div>
+          </div>
+
+          <!-- Slot 2 -->
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <input id="slot2-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-sky-500 focus:ring-sky-500 cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <label for="slot2-text" class="block text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Slot 2 (College) · MSRIT B.E. Civil / 9.5 SGPA</label>
+              <input id="slot2-text" type="text" placeholder="e.g., 26MAV11 Unit V Matrix Rank practice"
+                class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
+            </div>
+          </div>
+
+          <!-- Slot 3 -->
+          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+            <input id="slot3-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-violet-500 focus:ring-violet-500 cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <label for="slot3-text" class="block text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Slot 3 (GS / Answer Writing) · GS Topic or Newspaper</label>
+              <input id="slot3-text" type="text" placeholder="e.g., The Hindu editorial + Polity FR notes"
+                class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-5">
+          <p id="streak-feedback" class="text-xs text-slate-500 dark:text-slate-400">
+            Finish your slots and lock in today's streak!
+          </p>
+          <button id="complete-day-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed">
+            Complete Today & +1 Streak 🔥
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         MODULE 2: MASTER SYLLABUS TRACKER
+         =================================================== -->
+    <section id="view-syllabus" class="hidden space-y-5">
+      <!-- Sub-tabs -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-subtab="p1" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">
+          Maths Paper-I
+        </button>
+        <button data-subtab="p2" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          Maths Paper-II
+        </button>
+        <button data-subtab="gs" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          GS I–IV & Essay
+        </button>
+        <button data-subtab="csat" class="subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          CSAT
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="syl-search" type="text" placeholder="Search sub-topics, MSRIT codes (26MAV11, CV31, CV41)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2" id="syl-filters">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white">All</button>
+          <button data-filter="msrit" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">🎓 MSRIT Overlap Only</button>
+          <button data-filter="not-started" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Not Started</button>
+          <button data-filter="in-progress" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">In Progress</button>
+          <button data-filter="revision" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Revision</button>
+          <button data-filter="mastered" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Mastered</button>
+        </div>
+      </div>
+
+      <!-- Syllabus List Container -->
+      <div id="syllabus-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================
+         MODULE 3: ERROR LOG & FORMULA BOX
+         =================================================== -->
+    <section id="view-errors" class="hidden space-y-6">
+      <!-- Add Error Form -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Log a Maths Mistake / Trap</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Record silly mistakes, tricky conditions, and key formulas so you never repeat them in the exam.</p>
+
+        <form id="error-form" class="mt-4 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Chapter / Topic</label>
+              <select id="err-topic" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Linear Algebra">Linear Algebra</option>
+                <option value="Calculus">Calculus</option>
+                <option value="Analytic Geometry (3D)">Analytic Geometry (3D)</option>
+                <option value="ODE">ODE</option>
+                <option value="Dynamics & Statics">Dynamics & Statics</option>
+                <option value="Vector Analysis">Vector Analysis</option>
+                <option value="Modern Algebra">Modern Algebra</option>
+                <option value="Real Analysis">Real Analysis</option>
+                <option value="Complex Analysis">Complex Analysis</option>
+                <option value="Linear Programming">Linear Programming</option>
+                <option value="PDE">PDE</option>
+                <option value="Numerical Analysis">Numerical Analysis & CS</option>
+                <option value="Mechanics & Fluid Dynamics">Mechanics & Fluid Dynamics</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Sub-topic / Title</label>
+              <input id="err-title" type="text" required placeholder="e.g., Clairaut's Equation"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Mistake / Trap Description</label>
+            <textarea id="err-mistake" rows="2" required placeholder="What went wrong or what trap did you miss?"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Correct Rule / Fix</label>
+            <textarea id="err-fix" rows="2" required placeholder="Exact formula, theorem condition, or step to remember..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              + Save Error Entry
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filter Error Logs -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <input id="err-search" type="text" placeholder="Search error logs..."
+          class="flex-1 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="err-filter-topic" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">All Chapters</option>
+          <option value="Linear Algebra">Linear Algebra</option>
+          <option value="Calculus">Calculus</option>
+          <option value="Analytic Geometry (3D)">Analytic Geometry (3D)</option>
+          <option value="ODE">ODE</option>
+          <option value="Dynamics & Statics">Dynamics & Statics</option>
+          <option value="Vector Analysis">Vector Analysis</option>
+          <option value="Modern Algebra">Modern Algebra</option>
+          <option value="Real Analysis">Real Analysis</option>
+          <option value="Complex Analysis">Complex Analysis</option>
+          <option value="Linear Programming">Linear Programming</option>
+          <option value="PDE">PDE</option>
+          <option value="Numerical Analysis">Numerical Analysis & CS</option>
+          <option value="Mechanics & Fluid Dynamics">Mechanics & Fluid Dynamics</option>
+        </select>
+      </div>
+
+      <!-- Saved Error Cards -->
+      <div id="error-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ===================================================
+         MODULE 4: WEEKLY REVIEW & BACKUP (SYNC)
+         =================================================== -->
+    <section id="view-review" class="hidden space-y-6">
+      <!-- Sunday Revision Checklist -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sunday Revision Checklist</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Weekly maintenance ritual to keep retention razor-sharp.</p>
+          </div>
+          <button id="reset-weekly-btn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            Clear for New Week
+          </button>
+        </div>
+        <div id="weekly-list" class="space-y-2.5 mt-4"></div>
+      </div>
+
+      <!-- Backup & Sync Actions -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Backup & Sync (Phone ↔ Laptop)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Since all data is saved locally in your browser, export a JSON file to back up your progress or transfer it to another device.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button id="export-json-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+              ⬇ Export Backup (JSON)
+            </button>
+            <label class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+              ⬆ Import Backup (JSON)
+              <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Reports & Danger Zone</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Copy a clean plain-text progress summary to paste into your notes or chat, or wipe all local data cleanly.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button id="copy-summary-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
+              📋 Copy Summary Text
+            </button>
+            <button id="open-reset-revs-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition">
+              ↺ Reset All Revision Counts
+            </button>
+            <button id="open-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
+              Reset All Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         MODULE 5: AI MENTOR (GEMINI API)
+         =================================================== -->
+    <section id="view-ai" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">✨ UPSC 2030 AI Mentor</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Maths Optional (380+ target) doubt solver, PYQ quizzer & Daily 3-Slot planner.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ai-lang-select" title="AI Reply Language" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="english">🌐 English</option>
+              <option value="hinglish">🌐 Hinglish</option>
+              <option value="hindi">🌐 Hindi</option>
+            </select>
+            <button id="ai-key-toggle-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              🔑 API Key
+            </button>
+            <button id="ai-clear-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
+              Clear Chat
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional API Key Drawer (for GitHub Pages usage) -->
+        <div id="ai-key-panel" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
+          <p class="text-xs text-slate-600 dark:text-slate-400">
+            For <strong>GitHub Pages</strong>, paste your free Gemini API key from Google AI Studio (<code class="font-mono">aistudio.google.com</code>). It is saved <strong>only in your browser</strong> (never uploaded to GitHub). Leave blank in Preview.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="ai-api-key-input" type="password" placeholder="AIza..."
+              class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="ai-save-key-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              Save Key
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Action Prompts -->
+        <div class="flex flex-wrap gap-2">
+          <button data-ai-prompt="Suggest my Daily 3-Slot Lock for today (Maths Optional, MSRIT Civil 9.5 SGPA, and GS) based on my current syllabus progress." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+            🗓 Plan Today's 3 Slots
+          </button>
+          <button data-ai-prompt="Give me 2 UPSC CSE Maths Optional PYQ-level practice questions from Linear Algebra or ODE with concise solution hints." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition">
+            📝 2 Maths Practice Qs
+          </button>
+          <button data-ai-prompt="Explain Clairaut's equation singular solution trap in simple Hinglish with one solved example." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+            💡 Clairaut's Trap
+          </button>
+        </div>
+
+        <!-- Chat Messages Window -->
+        <div id="ai-chat-box" class="h-80 sm:h-96 overflow-y-auto space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Chat Input Form -->
+        <form id="ai-form" class="flex gap-2">
+          <input id="ai-input" type="text" required placeholder="Ask any Maths Optional doubt, GS question, or error-log fix..."
+            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="ai-send-btn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition disabled:opacity-50">
+            Send
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
 
   <script>
-    // ---------------------------------------------------------
-    // 1. COMPLETE UPSC CSE MATHEMATICS OPTIONAL SYLLABUS DATA
-    // ---------------------------------------------------------
-    const SYLLABUS_DATA = [
+    // =========================================================================
+    // 1. MASTER SYLLABUS DATA (Maths Paper-I, Paper-II, GS I-IV, Essay, CSAT)
+    // =========================================================================
+    const SYLLABUS = {
+      p1: [
+        {
+          section: 'Section A',
+          id: 'p1-la', title: '1. Linear Algebra', isMaths: true,
+          items: [
+            { id: 'la-1', text: 'Vector spaces over R and C' },
+            { id: 'la-2', text: 'Subspaces, linear dependence and independence' },
+            { id: 'la-3', text: 'Bases and dimension' },
+            { id: 'la-4', text: 'Kernel and image, Rank-Nullity theorem' },
+            { id: 'la-5', text: 'Matrix representation of a linear transformation' },
+            { id: 'la-6', text: 'Change of basis' },
+            { id: 'la-7', text: 'Algebra of matrices, elementary row/column operations', msrit: '26MAV11' },
+            { id: 'la-8', text: 'Echelon form, rank, and inverse of a matrix', msrit: '26MAV11' },
+            { id: 'la-9', text: 'Systems of linear equations (consistency & solutions)', msrit: '26MAV11' },
+            { id: 'la-10', text: 'Eigenvalues and eigenvectors', msrit: '26MAV11' },
+            { id: 'la-11', text: 'Cayley-Hamilton theorem' },
+            { id: 'la-12', text: 'Symmetric, skew-symmetric, Hermitian, skew-Hermitian, orthogonal, unitary matrices' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p1-calc', title: '2. Calculus', isMaths: true,
+          items: [
+            { id: 'calc-1', text: 'Real numbers, limits, continuity, and differentiability', msrit: '26MAV11' },
+            { id: 'calc-2', text: "Mean Value Theorems (Rolle's, Lagrange's, Cauchy's)", msrit: '26MAV11' },
+            { id: 'calc-3', text: "Taylor's theorem with remainders, indeterminate forms", msrit: '26MAV11' },
+            { id: 'calc-4', text: 'Maxima and minima, asymptotes, and curve tracing', msrit: '26MAV11' },
+            { id: 'calc-5', text: 'Functions of 2 or 3 variables: limits, continuity, partial derivatives', msrit: '26MAV11' },
+            { id: 'calc-6', text: "Maxima and minima (including Lagrange's multipliers)", msrit: '26MAV11' },
+            { id: 'calc-7', text: 'Jacobians', msrit: '26MAV11' },
+            { id: 'calc-8', text: 'Riemann integration and improper integrals' },
+            { id: 'calc-9', text: 'Double and triple integrals (evaluation & change of order/variables)', msrit: 'Sem 1-2' },
+            { id: 'calc-10', text: 'Applications: areas, surfaces, and volumes', msrit: 'Sem 1-2' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p1-ag', title: '3. Analytic Geometry (3D)', isMaths: true,
+          items: [
+            { id: 'ag-1', text: 'Cartesian and polar coordinates in 3D' },
+            { id: 'ag-2', text: 'Second-degree equations in 3 variables (canonical forms)' },
+            { id: 'ag-3', text: 'Straight lines in 3D' },
+            { id: 'ag-4', text: 'Shortest distance between two skew lines' },
+            { id: 'ag-5', text: 'Plane' },
+            { id: 'ag-6', text: 'Sphere, cone, and cylinder' },
+            { id: 'ag-7', text: 'Paraboloid, ellipsoid, hyperboloid (one and two sheets)' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p1-ode', title: '4. Ordinary Differential Equations (ODE)', isMaths: true,
+          items: [
+            { id: 'ode-1', text: 'Exact, non-exact, and integrating factors', msrit: 'Sem 1-2' },
+            { id: 'ode-2', text: 'Orthogonal trajectories', msrit: 'Sem 1-2' },
+            { id: 'ode-3', text: "Clairaut's equation and singular solutions" },
+            { id: 'ode-4', text: 'Higher-order linear ODEs with constant coefficients (CF & PI)', msrit: 'Sem 1-2' },
+            { id: 'ode-5', text: 'Euler-Cauchy equations', msrit: 'Sem 1-2' },
+            { id: 'ode-6', text: 'Variation of parameters', msrit: 'Sem 1-2' },
+            { id: 'ode-7', text: 'Laplace and Inverse Laplace transforms', msrit: 'CV31' },
+            { id: 'ode-8', text: 'Solving initial value problems (IVPs) using Laplace', msrit: 'CV31' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p1-ds', title: '5. Dynamics & Statics', isMaths: true,
+          items: [
+            { id: 'ds-1', text: 'Rectilinear motion and Simple Harmonic Motion (SHM)' },
+            { id: 'ds-2', text: 'Motion in a plane, projectiles, and constrained motion' },
+            { id: 'ds-3', text: 'Work, energy, and conservation of energy' },
+            { id: 'ds-4', text: "Central force orbits and Kepler's laws" },
+            { id: 'ds-5', text: 'Equilibrium of systems of particles' },
+            { id: 'ds-6', text: 'Friction and common catenary' },
+            { id: 'ds-7', text: 'Principle of virtual work and stability of equilibrium' },
+            { id: 'ds-8', text: 'Equilibrium of forces in 3D' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p1-va', title: '6. Vector Analysis', isMaths: true,
+          items: [
+            { id: 'va-1', text: 'Scalar and vector fields, differentiation of vector fields', msrit: 'Sem 1-2' },
+            { id: 'va-2', text: 'Gradient, divergence, and curl (Cartesian & cylindrical coordinates)', msrit: 'Sem 1-2' },
+            { id: 'va-3', text: 'Vector identities', msrit: 'Sem 1-2' },
+            { id: 'va-4', text: 'Curvature and torsion, Serret-Frenet formulae' },
+            { id: 'va-5', text: "Gauss's divergence theorem", msrit: 'Sem 1-2' },
+            { id: 'va-6', text: "Stokes' theorem", msrit: 'Sem 1-2' },
+            { id: 'va-7', text: "Green's identities", msrit: 'Sem 1-2' }
+          ]
+        }
+      ],
+      p2: [
+        {
+          section: 'Section A',
+          id: 'p2-ma', title: '1. Modern Algebra', isMaths: true,
+          items: [
+            { id: 'ma-1', text: 'Groups, subgroups, and cyclic groups' },
+            { id: 'ma-2', text: "Cosets and Lagrange's theorem" },
+            { id: 'ma-3', text: 'Normal subgroups and quotient groups' },
+            { id: 'ma-4', text: 'Group homomorphisms and isomorphism theorems' },
+            { id: 'ma-5', text: "Permutation groups and Cayley's theorem" },
+            { id: 'ma-6', text: 'Rings, subrings, ideals, and ring homomorphisms' },
+            { id: 'ma-7', text: 'Integral domains' },
+            { id: 'ma-8', text: 'PID, Euclidean Domain (ED), and UFD' },
+            { id: 'ma-9', text: 'Fields and quotient fields' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p2-ra', title: '2. Real Analysis', isMaths: true,
+          items: [
+            { id: 'ra-1', text: 'Real number system as an ordered field (least upper bound property)' },
+            { id: 'ra-2', text: 'Sequences and series of real numbers' },
+            { id: 'ra-3', text: 'Cauchy sequences and completeness' },
+            { id: 'ra-4', text: 'Continuity and uniform continuity' },
+            { id: 'ra-5', text: 'Properties of continuous functions on compact sets' },
+            { id: 'ra-6', text: 'Partial derivatives, maxima and minima of multivariable functions' },
+            { id: 'ra-7', text: 'Riemann integral and improper integrals' },
+            { id: 'ra-8', text: 'Fundamental Theorems of Integral Calculus' },
+            { id: 'ra-9', text: 'Sequences and series of functions (pointwise & uniform convergence)' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p2-ca', title: '3. Complex Analysis', isMaths: true,
+          items: [
+            { id: 'ca-1', text: 'Cauchy-Riemann equations and analytic functions' },
+            { id: 'ca-2', text: "Cauchy's theorem and Cauchy's integral formula" },
+            { id: 'ca-3', text: "Power series and Taylor's series" },
+            { id: 'ca-4', text: "Singularities and Laurent's series" },
+            { id: 'ca-5', text: "Cauchy's residue theorem" },
+            { id: 'ca-6', text: 'Contour integration' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p2-lpp', title: '4. Linear Programming (LPP)', isMaths: true,
+          items: [
+            { id: 'lpp-1', text: 'Formulation, basic solutions, basic feasible solutions, optimal solutions', msrit: 'CV41' },
+            { id: 'lpp-2', text: 'Graphical method', msrit: 'CV41' },
+            { id: 'lpp-3', text: 'Simplex method', msrit: 'CV41' },
+            { id: 'lpp-4', text: 'Duality in linear programming', msrit: 'CV41' },
+            { id: 'lpp-5', text: 'Transportation problems' },
+            { id: 'lpp-6', text: 'Assignment problems' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p2-pde', title: '5. Partial Differential Equations (PDE)', isMaths: true,
+          items: [
+            { id: 'pde-1', text: 'Family of surfaces in 3D and PDE formulation' },
+            { id: 'pde-2', text: "Quasilinear first-order PDEs (Cauchy's method of characteristics)" },
+            { id: 'pde-3', text: 'Second-order linear PDEs with constant coefficients and canonical forms' },
+            { id: 'pde-4', text: 'Vibrating string (wave) equation' },
+            { id: 'pde-5', text: 'Heat equation (1D & Fourier series)', msrit: 'CV31' },
+            { id: 'pde-6', text: 'Laplace equation' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p2-na', title: '6. Numerical Analysis & Computer Programming', isMaths: true,
+          items: [
+            { id: 'na-1', text: 'Roots: bisection, regula-falsi, secant, Newton-Raphson' },
+            { id: 'na-2', text: 'Linear systems: Gaussian elimination, Gauss-Jordan, Gauss-Seidel', msrit: '26MAV11' },
+            { id: 'na-3', text: "Interpolation: Lagrange, Newton's forward and backward" },
+            { id: 'na-4', text: "Numerical integration: trapezoidal, Simpson's 1/3 & 3/8, Gaussian quadrature" },
+            { id: 'na-5', text: "Numerical ODEs: Euler's method, Runge-Kutta method" },
+            { id: 'na-6', text: 'Elements of computer systems and memory' },
+            { id: 'na-7', text: 'Logic gates, truth tables, Boolean algebra, and normal forms' },
+            { id: 'na-8', text: 'Representation of signed/unsigned integers and floating-point reals' },
+            { id: 'na-9', text: 'Algorithms and flowcharts for numerical methods' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p2-mfd', title: '7. Mechanics & Fluid Dynamics', isMaths: true,
+          items: [
+            { id: 'mfd-1', text: 'Generalized coordinates' },
+            { id: 'mfd-2', text: "D'Alembert's principle" },
+            { id: 'mfd-3', text: "Lagrange's equations and Hamilton's equations" },
+            { id: 'mfd-4', text: 'Moment of inertia and 2D motion of rigid bodies' },
+            { id: 'mfd-5', text: 'Equation of continuity and streamlines/path of a particle' },
+            { id: 'mfd-6', text: "Euler's equation of motion (inviscid flow)" },
+            { id: 'mfd-7', text: 'Potential flow, 2D and axisymmetric motion' },
+            { id: 'mfd-8', text: 'Sources, sinks, and vortex motion' },
+            { id: 'mfd-9', text: 'Navier-Stokes equation (viscous fluids)' }
+          ]
+        }
+      ],
+      gs: [
+        {
+          section: 'Essay',
+          id: 'essay', title: 'Paper-I: Essay (250 Marks)', isMaths: false, category: 'ec',
+          items: [
+            { id: 'es-1', text: 'Philosophical & Abstract Essay brainstorming + frameworks' },
+            { id: 'es-2', text: 'Socio-Economic & Governance Essay frameworks + anecdotes/quotes' },
+            { id: 'es-3', text: 'Full-length timed Essay practice (min 10 essays)' }
+          ]
+        },
+        {
+          section: 'General Studies',
+          id: 'gs1', title: 'GS Paper-I: Heritage, History, Society & Geography', isMaths: false, category: 'gs',
+          items: [
+            { id: 'gs1-1', text: 'Indian Art, Culture, Architecture & Literature' },
+            { id: 'gs1-2', text: 'Modern Indian History & Freedom Struggle (1757–1947)' },
+            { id: 'gs1-3', text: 'Post-Independence Consolidation & World History' },
+            { id: 'gs1-4', text: 'Indian Society, Diversity, Women, Urbanization & Globalization' },
+            { id: 'gs1-5', text: 'Physical Geography & Geophysical Phenomena' },
+            { id: 'gs1-6', text: 'World & Indian Economic Geography & Natural Resources' }
+          ]
+        },
+        {
+          section: 'General Studies',
+          id: 'gs2', title: 'GS Paper-II: Polity, Governance, Social Justice & IR', isMaths: false, category: 'gs',
+          items: [
+            { id: 'gs2-1', text: 'Indian Constitution: Evolution, Features, Amendments & Basic Structure' },
+            { id: 'gs2-2', text: 'Parliament, State Legislatures, Executive & Judiciary' },
+            { id: 'gs2-3', text: 'Federalism, Panchayati Raj & Constitutional/Statutory Bodies' },
+            { id: 'gs2-4', text: 'Governance, Transparency, E-Governance & Role of Civil Services' },
+            { id: 'gs2-5', text: 'Social Justice: Welfare Schemes, Health, Education & HR' },
+            { id: 'gs2-6', text: 'International Relations: Neighborhood, Groupings & Indian Diaspora' }
+          ]
+        },
+        {
+          section: 'General Studies',
+          id: 'gs3', title: 'GS Paper-III: Economy, Sci-Tech, Environment & Security', isMaths: false, category: 'gs',
+          items: [
+            { id: 'gs3-1', text: 'Indian Economy, Budgeting, Inclusive Growth & Liberalization' },
+            { id: 'gs3-2', text: 'Agriculture, MSP, PDS, Land Reforms & Infrastructure' },
+            { id: 'gs3-3', text: 'Science & Technology (Space, IT, AI, Biotech, Nanotech, IPR)' },
+            { id: 'gs3-4', text: 'Environment, Biodiversity, Conservation & Climate Change' },
+            { id: 'gs3-5', text: 'Disaster Management (NDMA framework)' },
+            { id: 'gs3-6', text: 'Internal Security: Extremism, Cyber Security & Border Management' }
+          ]
+        },
+        {
+          section: 'General Studies',
+          id: 'gs4', title: 'GS Paper-IV: Ethics, Integrity & Aptitude', isMaths: false, category: 'gs',
+          items: [
+            { id: 'gs4-1', text: 'Ethics & Human Interface, Foundational Values for Civil Service' },
+            { id: 'gs4-2', text: 'Attitude, Aptitude & Emotional Intelligence' },
+            { id: 'gs4-3', text: 'Moral Thinkers and Philosophers (Indian & World)' },
+            { id: 'gs4-4', text: 'Probity in Governance, RTI, Citizen Charters & Code of Conduct' },
+            { id: 'gs4-5', text: 'Ethics Case Studies practice (30+ case studies)' }
+          ]
+        }
+      ],
+      csat: [
+        {
+          section: 'Prelims Qualifying (33%)',
+          id: 'csat-sec', title: 'CSAT (GS Paper-II)', isMaths: false, category: 'ec',
+          items: [
+            { id: 'csat-1', text: 'Reading Comprehension (Inference, Assumption, Main Idea)' },
+            { id: 'csat-2', text: 'Logical Reasoning & Analytical Ability' },
+            { id: 'csat-3', text: 'Basic Numeracy (Number System, P&C, Probability, Percentages)' },
+            { id: 'csat-4', text: 'Data Interpretation (Tables, Charts, Graphs)' },
+            { id: 'csat-5', text: 'Timed Full-length CSAT Mocks (2018–2026 PYQs)' }
+          ]
+        }
+      ]
+    };
+
+    const WEEKLY_CHECKLIST_ITEMS = [
+      { id: 'wk-1', text: 'Revise Error Log & tricky formulas from this week' },
+      { id: 'wk-2', text: 'Attempt 2 timed Maths Optional PYQs (strict exam conditions)' },
+      { id: 'wk-3', text: 'Update MSRIT Overlap Notes (26MAV11 / CV31 / CV41)' },
+      { id: 'wk-4', text: 'Clear any pending Daily 3-Slot Lock tasks' }
+    ];
+
+    const DEFAULT_ERROR_LOG = [
       {
-        paperId: 'p1',
-        paperTitle: 'Paper-I (250 Marks)',
-        sections: [
-          {
-            sectionTitle: 'Section A',
-            topics: [
-              {
-                id: 'p1-la',
-                number: '1',
-                title: 'Linear Algebra',
-                items: [
-                  { id: 'la-1', text: 'Vector spaces over R and C' },
-                  { id: 'la-2', text: 'Subspaces, linear dependence and independence' },
-                  { id: 'la-3', text: 'Bases and dimension' },
-                  { id: 'la-4', text: 'Kernel and image, Rank-Nullity theorem' },
-                  { id: 'la-5', text: 'Matrix representation of a linear transformation' },
-                  { id: 'la-6', text: 'Change of basis' },
-                  { id: 'la-7', text: 'Algebra of matrices, elementary row/column operations', msrit: '26MAV11' },
-                  { id: 'la-8', text: 'Echelon form, rank, and inverse of a matrix', msrit: '26MAV11' },
-                  { id: 'la-9', text: 'Systems of linear equations (consistency & solutions)', msrit: '26MAV11' },
-                  { id: 'la-10', text: 'Eigenvalues and eigenvectors', msrit: '26MAV11' },
-                  { id: 'la-11', text: 'Cayley-Hamilton theorem' },
-                  { id: 'la-12', text: 'Symmetric, skew-symmetric, Hermitian, skew-Hermitian, orthogonal, and unitary matrices' }
-                ]
-              },
-              {
-                id: 'p1-calc',
-                number: '2',
-                title: 'Calculus',
-                items: [
-                  { id: 'calc-1', text: 'Real numbers, limits, continuity, and differentiability', msrit: '26MAV11' },
-                  { id: 'calc-2', text: "Mean Value Theorems (Rolle's, Lagrange's, Cauchy's)", msrit: '26MAV11' },
-                  { id: 'calc-3', text: "Taylor's theorem with remainders, indeterminate forms", msrit: '26MAV11' },
-                  { id: 'calc-4', text: 'Maxima and minima, asymptotes, and curve tracing', msrit: '26MAV11' },
-                  { id: 'calc-5', text: 'Functions of 2 or 3 variables: limits, continuity, partial derivatives', msrit: '26MAV11' },
-                  { id: 'calc-6', text: "Maxima and minima (including Lagrange's multipliers)", msrit: '26MAV11' },
-                  { id: 'calc-7', text: 'Jacobians', msrit: '26MAV11' },
-                  { id: 'calc-8', text: 'Riemann integration and improper integrals' },
-                  { id: 'calc-9', text: 'Double and triple integrals (evaluation and change of order/variables)', msrit: 'Sem 1-2' },
-                  { id: 'calc-10', text: 'Applications: areas, surfaces, and volumes', msrit: 'Sem 1-2' }
-                ]
-              },
-              {
-                id: 'p1-ag',
-                number: '3',
-                title: 'Analytic Geometry (3D)',
-                items: [
-                  { id: 'ag-1', text: 'Cartesian and polar coordinates in 3D' },
-                  { id: 'ag-2', text: 'Second-degree equations in 3 variables (canonical forms)' },
-                  { id: 'ag-3', text: 'Straight lines in 3D' },
-                  { id: 'ag-4', text: 'Shortest distance between two skew lines' },
-                  { id: 'ag-5', text: 'Plane' },
-                  { id: 'ag-6', text: 'Sphere, cone, and cylinder' },
-                  { id: 'ag-7', text: 'Paraboloid, ellipsoid, hyperboloid (one and two sheets)' }
-                ]
-              }
-            ]
-          },
-          {
-            sectionTitle: 'Section B',
-            topics: [
-              {
-                id: 'p1-ode',
-                number: '4',
-                title: 'Ordinary Differential Equations (ODE)',
-                items: [
-                  { id: 'ode-1', text: 'Exact, non-exact, and integrating factors', msrit: 'Sem 1-2' },
-                  { id: 'ode-2', text: 'Orthogonal trajectories', msrit: 'Sem 1-2' },
-                  { id: 'ode-3', text: "Clairaut's equation and singular solutions" },
-                  { id: 'ode-4', text: 'Higher-order linear ODEs with constant coefficients (CF & PI)', msrit: 'Sem 1-2' },
-                  { id: 'ode-5', text: 'Euler-Cauchy equations', msrit: 'Sem 1-2' },
-                  { id: 'ode-6', text: 'Variation of parameters', msrit: 'Sem 1-2' },
-                  { id: 'ode-7', text: 'Laplace and Inverse Laplace transforms', msrit: 'CV31' },
-                  { id: 'ode-8', text: 'Solving initial value problems (IVPs) using Laplace', msrit: 'CV31' }
-                ]
-              },
-              {
-                id: 'p1-ds',
-                number: '5',
-                title: 'Dynamics & Statics',
-                items: [
-                  { id: 'ds-1', text: 'Rectilinear motion and Simple Harmonic Motion (SHM)' },
-                  { id: 'ds-2', text: 'Motion in a plane, projectiles, and constrained motion' },
-                  { id: 'ds-3', text: 'Work, energy, and conservation of energy' },
-                  { id: 'ds-4', text: "Central force orbits and Kepler's laws" },
-                  { id: 'ds-5', text: 'Equilibrium of systems of particles' },
-                  { id: 'ds-6', text: 'Friction and common catenary' },
-                  { id: 'ds-7', text: 'Principle of virtual work and stability of equilibrium' },
-                  { id: 'ds-8', text: 'Equilibrium of forces in 3D' }
-                ]
-              },
-              {
-                id: 'p1-va',
-                number: '6',
-                title: 'Vector Analysis',
-                items: [
-                  { id: 'va-1', text: 'Scalar and vector fields, differentiation of vector fields', msrit: 'Sem 1-2' },
-                  { id: 'va-2', text: 'Gradient, divergence, and curl (Cartesian & cylindrical coordinates)', msrit: 'Sem 1-2' },
-                  { id: 'va-3', text: 'Vector identities', msrit: 'Sem 1-2' },
-                  { id: 'va-4', text: 'Curvature and torsion, Serret-Frenet formulae' },
-                  { id: 'va-5', text: "Gauss's divergence theorem", msrit: 'Sem 1-2' },
-                  { id: 'va-6', text: "Stokes' theorem", msrit: 'Sem 1-2' },
-                  { id: 'va-7', text: "Green's identities", msrit: 'Sem 1-2' }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      {
-        paperId: 'p2',
-        paperTitle: 'Paper-II (250 Marks)',
-        sections: [
-          {
-            sectionTitle: 'Section A',
-            topics: [
-              {
-                id: 'p2-ma',
-                number: '1',
-                title: 'Modern Algebra',
-                items: [
-                  { id: 'ma-1', text: 'Groups, subgroups, and cyclic groups' },
-                  { id: 'ma-2', text: "Cosets and Lagrange's theorem" },
-                  { id: 'ma-3', text: 'Normal subgroups and quotient groups' },
-                  { id: 'ma-4', text: 'Group homomorphisms and isomorphism theorems' },
-                  { id: 'ma-5', text: "Permutation groups and Cayley's theorem" },
-                  { id: 'ma-6', text: 'Rings, subrings, ideals, and ring homomorphisms' },
-                  { id: 'ma-7', text: 'Integral domains' },
-                  { id: 'ma-8', text: 'PID, Euclidean Domain (ED), and UFD' },
-                  { id: 'ma-9', text: 'Fields and quotient fields' }
-                ]
-              },
-              {
-                id: 'p2-ra',
-                number: '2',
-                title: 'Real Analysis',
-                items: [
-                  { id: 'ra-1', text: 'Real number system as an ordered field (least upper bound property)' },
-                  { id: 'ra-2', text: 'Sequences and series of real numbers' },
-                  { id: 'ra-3', text: 'Cauchy sequences and completeness' },
-                  { id: 'ra-4', text: 'Continuity and uniform continuity' },
-                  { id: 'ra-5', text: 'Properties of continuous functions on compact sets' },
-                  { id: 'ra-6', text: 'Partial derivatives, maxima and minima of multivariable functions' },
-                  { id: 'ra-7', text: 'Riemann integral and improper integrals' },
-                  { id: 'ra-8', text: 'Fundamental Theorems of Integral Calculus' },
-                  { id: 'ra-9', text: 'Sequences and series of functions (pointwise & uniform convergence)' }
-                ]
-              },
-              {
-                id: 'p2-ca',
-                number: '3',
-                title: 'Complex Analysis',
-                items: [
-                  { id: 'ca-1', text: 'Cauchy-Riemann equations and analytic functions' },
-                  { id: 'ca-2', text: "Cauchy's theorem and Cauchy's integral formula" },
-                  { id: 'ca-3', text: "Power series and Taylor's series" },
-                  { id: 'ca-4', text: "Singularities and Laurent's series" },
-                  { id: 'ca-5', text: "Cauchy's residue theorem" },
-                  { id: 'ca-6', text: 'Contour integration' }
-                ]
-              },
-              {
-                id: 'p2-lpp',
-                number: '4',
-                title: 'Linear Programming (LPP)',
-                items: [
-                  { id: 'lpp-1', text: 'Formulation, basic solutions, basic feasible solutions, optimal solutions', msrit: 'CV41' },
-                  { id: 'lpp-2', text: 'Graphical method', msrit: 'CV41' },
-                  { id: 'lpp-3', text: 'Simplex method', msrit: 'CV41' },
-                  { id: 'lpp-4', text: 'Duality in linear programming', msrit: 'CV41' },
-                  { id: 'lpp-5', text: 'Transportation problems' },
-                  { id: 'lpp-6', text: 'Assignment problems' }
-                ]
-              }
-            ]
-          },
-          {
-            sectionTitle: 'Section B',
-            topics: [
-              {
-                id: 'p2-pde',
-                number: '5',
-                title: 'Partial Differential Equations (PDE)',
-                items: [
-                  { id: 'pde-1', text: 'Family of surfaces in 3D and PDE formulation' },
-                  { id: 'pde-2', text: "Quasilinear first-order PDEs (Cauchy's method of characteristics)" },
-                  { id: 'pde-3', text: 'Second-order linear PDEs with constant coefficients and canonical forms' },
-                  { id: 'pde-4', text: 'Vibrating string (wave) equation' },
-                  { id: 'pde-5', text: 'Heat equation', msrit: 'CV31' },
-                  { id: 'pde-6', text: 'Laplace equation' }
-                ]
-              },
-              {
-                id: 'p2-na',
-                number: '6',
-                title: 'Numerical Analysis & Computer Programming',
-                items: [
-                  { id: 'na-1', text: 'Roots: bisection, regula-falsi, secant, Newton-Raphson' },
-                  { id: 'na-2', text: 'Linear systems: Gaussian elimination, Gauss-Jordan, Gauss-Seidel', msrit: '26MAV11' },
-                  { id: 'na-3', text: "Interpolation: Lagrange, Newton's forward and backward" },
-                  { id: 'na-4', text: "Numerical integration: trapezoidal, Simpson's 1/3 & 3/8, Gaussian quadrature" },
-                  { id: 'na-5', text: "Numerical ODEs: Euler's method, Runge-Kutta method" },
-                  { id: 'na-6', text: 'Elements of computer systems and memory' },
-                  { id: 'na-7', text: 'Logic gates, truth tables, Boolean algebra, and normal forms' },
-                  { id: 'na-8', text: 'Representation of signed/unsigned integers and floating-point reals' },
-                  { id: 'na-9', text: 'Algorithms and flowcharts for numerical methods' }
-                ]
-              },
-              {
-                id: 'p2-mfd',
-                number: '7',
-                title: 'Mechanics & Fluid Dynamics',
-                items: [
-                  { id: 'mfd-1', text: 'Generalized coordinates' },
-                  { id: 'mfd-2', text: "D'Alembert's principle" },
-                  { id: 'mfd-3', text: "Lagrange's equations and Hamilton's equations" },
-                  { id: 'mfd-4', text: 'Moment of inertia and 2D motion of rigid bodies' },
-                  { id: 'mfd-5', text: 'Equation of continuity and streamlines/path of a particle' },
-                  { id: 'mfd-6', text: "Euler's equation of motion (inviscid flow)" },
-                  { id: 'mfd-7', text: 'Potential flow, 2D and axisymmetric motion' },
-                  { id: 'mfd-8', text: 'Sources, sinks, and vortex motion' },
-                  { id: 'mfd-9', text: 'Navier-Stokes equation (viscous fluids)' }
-                ]
-              }
-            ]
-          }
-        ]
+        id: 'err-default-1',
+        topic: 'ODE',
+        title: "Clairaut's Equation — Singular Solution",
+        mistake: "Forgetting to check the p-discriminant / singular solution and leaving extraneous loci in the final answer.",
+        fix: "Always differentiate with respect to p (or c), eliminate p to get the candidate singular solution, and explicitly verify it satisfies the original ODE.",
+        date: new Date().toLocaleDateString('en-IN')
       }
     ];
 
-    // ---------------------------------------------------------
-    // 2. STATE & LOCAL STORAGE MANAGEMENT
-    // ---------------------------------------------------------
-    const STORAGE_KEY = 'upsc_maths_2030_nikhilesh_state_v1';
-    const THEME_KEY = 'upsc_maths_2030_theme';
+    // =========================================================================
+    // 2. STATE & PERSISTENCE (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'upsc_2030_command_center_v1';
+    const THEME_KEY = 'upsc_2030_theme';
+    const AI_KEY_STORAGE = 'upsc_2030_gemini_api_key';
+    const AI_LANG_STORAGE = 'upsc_2030_ai_lang';
+    let state = {
+      items: {},         // { [id]: { status: 'not-started'|'in-progress'|'revision'|'mastered', rev: 0, lastRev: '', pyq: false } }
+      collapsed: {},     // { [topicId]: bool }
+      streak: 0,
+      lastStreakDate: '', // YYYY-MM-DD
+      dailySlots: {
+        date: '',
+        s1Text: '', s1Done: false,
+        s2Text: '', s2Done: false,
+        s3Text: '', s3Done: false
+      },
+      errors: [...DEFAULT_ERROR_LOG],
+      weekly: {},        // { [wkId]: bool }
+      aiChat: [
+        { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily 3-Slot plan ke liye kuch bhi puchhein.' }
+      ]
+    };
 
-    // Status values: 'not-started' | 'revision' | 'mastered'
-    let progressState = {};
-    let collapsedTopics = {};
-    let currentFilter = 'all';
-    let currentSearch = '';
+    let activeNav = 'dashboard';
+    let activeSubtab = 'p1';
+    let sylFilter = 'all';
+    let sylSearch = '';
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          progressState = parsed.progress || {};
-          collapsedTopics = parsed.collapsed || {};
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            dailySlots: { ...state.dailySlots, ...(parsed.dailySlots || {}) },
+            items: parsed.items || {},
+            collapsed: parsed.collapsed || {},
+            errors: Array.isArray(parsed.errors) ? parsed.errors : [...DEFAULT_ERROR_LOG],
+            weekly: parsed.weekly || {},
+            aiChat: Array.isArray(parsed.aiChat) && parsed.aiChat.length ? parsed.aiChat : state.aiChat
+          };
         }
       } catch (e) {
-        progressState = {};
-        collapsedTopics = {};
+        console.error('Failed to load state:', e);
+      }
+      // Reset slot checkboxes on a new day while preserving task text
+      const today = getTodayKey();
+      if (state.dailySlots.date !== today) {
+        state.dailySlots.date = today;
+        state.dailySlots.s1Done = false;
+        state.dailySlots.s2Done = false;
+        state.dailySlots.s3Done = false;
+        saveState();
       }
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          progress: progressState,
-          collapsed: collapsedTopics
-        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        // Ignore storage errors gracefully
+        console.error('Failed to save state:', e);
       }
     }
 
-    function getItemStatus(itemId) {
-      return progressState[itemId] || 'not-started';
-    }
-
-    function setItemStatus(itemId, status) {
-      progressState[itemId] = status;
-      saveState();
-      renderSyllabus();
-      updateDashboard();
-    }
-
-    function cycleItemStatus(itemId) {
-      const curr = getItemStatus(itemId);
-      const next = curr === 'not-started'
-        ? 'revision'
-        : curr === 'revision'
-          ? 'mastered'
-          : 'not-started';
-      setItemStatus(itemId, next);
-    }
-
-    // ---------------------------------------------------------
-    // 3. COUNTDOWN TO PRELIMS (MAY 15, 2030)
-    // ---------------------------------------------------------
-    function updateCountdown() {
-      const prelimsDate = new Date('2030-05-15T09:00:00+05:30');
-      const now = new Date();
-      const diffDays = Math.ceil((prelimsDate - now) / (1000 * 60 * 60 * 24));
-      const badge = document.getElementById('countdown-badge');
-      if (diffDays > 0) {
-        badge.textContent = `Prelims: May 15, 2030 (${diffDays.toLocaleString()} days left)`;
-      } else {
-        badge.textContent = 'Prelims: May 15, 2030';
+    function getItemData(id) {
+      if (!state.items[id]) {
+        state.items[id] = { status: 'not-started', rev: 0, lastRev: '', pyq: false };
       }
+      return state.items[id];
     }
 
-    // ---------------------------------------------------------
-    // 4. THEME TOGGLE
-    // ---------------------------------------------------------
+    // =========================================================================
+    // 3. UTILITIES (Toast, Theme, Countdown)
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
     function initTheme() {
-      const savedTheme = localStorage.getItem(THEME_KEY);
-      if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
+      const saved = localStorage.getItem(THEME_KEY);
+      // Dark Mode enabled by default
+      if (saved === 'light') {
         document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
       }
       document.getElementById('theme-toggle').addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
@@ -591,389 +935,840 @@
       });
     }
 
-    // ---------------------------------------------------------
-    // 5. DASHBOARD METRICS CALCULATION
-    // ---------------------------------------------------------
-    function updateDashboard() {
-      let total = 0, completed = 0, revision = 0, notStarted = 0;
-      const paperStats = {
-        p1: { total: 0, completed: 0 },
-        p2: { total: 0, completed: 0 }
-      };
+    function updateCountdown() {
+      const prelims = new Date('2030-05-15T09:00:00+05:30');
+      const now = new Date();
+      const days = Math.max(0, Math.ceil((prelims - now) / (1000 * 60 * 60 * 24)));
+      document.getElementById('dash-days').textContent = days.toLocaleString('en-IN');
+      document.getElementById('header-countdown').textContent = `${days.toLocaleString('en-IN')} days to Prelims`;
+      document.getElementById('dash-today-date').textContent = `Today: ${now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+    }
 
-      SYLLABUS_DATA.forEach(paper => {
-        paper.sections.forEach(sec => {
-          sec.topics.forEach(topic => {
-            topic.items.forEach(item => {
-              const st = getItemStatus(item.id);
-              total++;
-              paperStats[paper.paperId].total++;
-              if (st === 'mastered') {
-                completed++;
-                paperStats[paper.paperId].completed++;
-              } else if (st === 'revision') {
-                revision++;
-              } else {
-                notStarted++;
-              }
-            });
-          });
-        });
+    // =========================================================================
+    // 4. NAVIGATION
+    // =========================================================================
+    function switchNav(nav) {
+      activeNav = nav;
+      ['dashboard', 'syllabus', 'errors', 'review', 'ai'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== nav);
       });
-
-      const overallPct = total ? Math.round((completed / total) * 100) : 0;
-      const p1Pct = paperStats.p1.total ? Math.round((paperStats.p1.completed / paperStats.p1.total) * 100) : 0;
-      const p2Pct = paperStats.p2.total ? Math.round((paperStats.p2.completed / paperStats.p2.total) * 100) : 0;
-
-      document.getElementById('overall-pct').textContent = `${overallPct}%`;
-      document.getElementById('overall-count').textContent = `${completed} / ${total}`;
-      document.getElementById('overall-bar').style.width = `${overallPct}%`;
-
-      document.getElementById('status-breakdown').innerHTML = `
-        <span class="text-emerald-600 dark:text-emerald-400">● ${completed} Mastered</span>
-        <span class="text-amber-600 dark:text-amber-400">● ${revision} Revision</span>
-        <span>● ${notStarted} Pending</span>
-      `;
-
-      document.getElementById('p1-pct').textContent = `${p1Pct}%`;
-      document.getElementById('p1-count').textContent = `${paperStats.p1.completed} / ${paperStats.p1.total}`;
-      document.getElementById('p1-bar').style.width = `${p1Pct}%`;
-
-      document.getElementById('p2-pct').textContent = `${p2Pct}%`;
-      document.getElementById('p2-count').textContent = `${paperStats.p2.completed} / ${paperStats.p2.total}`;
-      document.getElementById('p2-bar').style.width = `${p2Pct}%`;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.nav === nav;
+        btn.className = isActive
+          ? 'nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-indigo-500 text-indigo-600 dark:text-indigo-400'
+          : 'nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+      });
+      if (nav === 'dashboard') renderDashboard();
+      if (nav === 'syllabus') renderSyllabus();
+      if (nav === 'errors') renderErrors();
+      if (nav === 'review') renderWeekly();
+      if (nav === 'ai') renderAIChat();
     }
 
-    // ---------------------------------------------------------
-    // 6. FILTERING LOGIC
-    // ---------------------------------------------------------
-    function itemMatchesFilter(item) {
-      const st = getItemStatus(item.id);
-      const q = currentSearch.trim().toLowerCase();
+    // =========================================================================
+    // 5. MODULE 1: DASHBOARD & DAILY 3-SLOT LOCK
+    // =========================================================================
+    function renderDashboard() {
+      let mathsTotal = 0, mathsDone = 0;
+      let gsTotal = 0, gsDone = 0;
+      let ecTotal = 0, ecDone = 0;
 
-      if (q && !item.text.toLowerCase().includes(q) && !(item.msrit && item.msrit.toLowerCase().includes(q))) {
-        return false;
-      }
+      ['p1', 'p2'].forEach(k => SYLLABUS[k].forEach(t => t.items.forEach(i => {
+        mathsTotal++;
+        if (getItemData(i.id).status === 'mastered') mathsDone++;
+      })));
 
-      if (currentFilter === 'not-started') return st === 'not-started';
-      if (currentFilter === 'revision') return st === 'revision';
-      if (currentFilter === 'completed') return st === 'mastered';
-      if (currentFilter === 'msrit') return Boolean(item.msrit);
-      return true;
+      SYLLABUS.gs.forEach(t => t.items.forEach(i => {
+        if (t.category === 'ec') {
+          ecTotal++;
+          if (getItemData(i.id).status === 'mastered') ecDone++;
+        } else {
+          gsTotal++;
+          if (getItemData(i.id).status === 'mastered') gsDone++;
+        }
+      }));
+
+      SYLLABUS.csat.forEach(t => t.items.forEach(i => {
+        ecTotal++;
+        if (getItemData(i.id).status === 'mastered') ecDone++;
+      }));
+
+      const mPct = mathsTotal ? Math.round((mathsDone / mathsTotal) * 100) : 0;
+      const gPct = gsTotal ? Math.round((gsDone / gsTotal) * 100) : 0;
+      const ePct = ecTotal ? Math.round((ecDone / ecTotal) * 100) : 0;
+
+      document.getElementById('card-maths-pct').textContent = `${mPct}%`;
+      document.getElementById('card-maths-count').textContent = `${mathsDone}/${mathsTotal}`;
+      document.getElementById('card-maths-bar').style.width = `${mPct}%`;
+
+      document.getElementById('card-gs-pct').textContent = `${gPct}%`;
+      document.getElementById('card-gs-count').textContent = `${gsDone}/${gsTotal}`;
+      document.getElementById('card-gs-bar').style.width = `${gPct}%`;
+
+      document.getElementById('card-ec-pct').textContent = `${ePct}%`;
+      document.getElementById('card-ec-count').textContent = `${ecDone}/${ecTotal}`;
+      document.getElementById('card-ec-bar').style.width = `${ePct}%`;
+
+      document.getElementById('card-streak').textContent = state.streak;
+      const today = getTodayKey();
+      const completedToday = state.lastStreakDate === today;
+      document.getElementById('card-last-streak').textContent = completedToday
+        ? `Logged today (${today})`
+        : state.lastStreakDate ? `Last: ${state.lastStreakDate}` : 'Not logged today';
+
+      // Daily Slots
+      document.getElementById('slot1-text').value = state.dailySlots.s1Text;
+      document.getElementById('slot1-check').checked = state.dailySlots.s1Done;
+      document.getElementById('slot2-text').value = state.dailySlots.s2Text;
+      document.getElementById('slot2-check').checked = state.dailySlots.s2Done;
+      document.getElementById('slot3-text').value = state.dailySlots.s3Text;
+      document.getElementById('slot3-check').checked = state.dailySlots.s3Done;
+
+      const doneCount = [state.dailySlots.s1Done, state.dailySlots.s2Done, state.dailySlots.s3Done].filter(Boolean).length;
+      const badge = document.getElementById('slot-status-badge');
+      badge.textContent = `${doneCount} / 3 Done Today`;
+      badge.className = doneCount === 3
+        ? 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+        : 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+
+      const completeBtn = document.getElementById('complete-day-btn');
+      completeBtn.disabled = completedToday;
+      completeBtn.textContent = completedToday ? '✓ Today Already Logged' : 'Complete Today & +1 Streak 🔥';
+      document.getElementById('streak-feedback').textContent = completedToday
+        ? `Awesome discipline, Nikhilesh! Streak locked for ${today}.`
+        : "Finish your slots and lock in today's streak!";
     }
 
-    // ---------------------------------------------------------
-    // 7. RENDER SYLLABUS
-    // ---------------------------------------------------------
-    function getStatusBadgeHtml(status) {
-      if (status === 'mastered') {
-        return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">Mastered</span>`;
-      }
-      if (status === 'revision') {
-        return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">Revision Needed</span>`;
-      }
-      return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Not Started</span>`;
+    // =========================================================================
+    // 6. MODULE 2: MASTER SYLLABUS TRACKER
+    // =========================================================================
+    const STATUS_ORDER = ['not-started', 'in-progress', 'revision', 'mastered'];
+    function getStatusBadge(status) {
+      const map = {
+        'not-started': { label: 'Not Started', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700' },
+        'in-progress': { label: 'In Progress', cls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800/60' },
+        'revision': { label: 'Revision', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800/60' },
+        'mastered': { label: 'Mastered', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60' }
+      };
+      const s = map[status] || map['not-started'];
+      return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${s.cls}">${s.label}</span>`;
     }
 
     function renderSyllabus() {
-      const container = document.getElementById('syllabus-container');
-      const emptyState = document.getElementById('empty-state');
+      const list = document.getElementById('syllabus-list');
+      const topics = SYLLABUS[activeSubtab] || [];
+      const q = sylSearch.trim().toLowerCase();
       let html = '';
-      let totalVisibleItems = 0;
 
-      SYLLABUS_DATA.forEach(paper => {
-        let paperHtml = '';
-        let paperHasMatches = false;
-
-        paper.sections.forEach(section => {
-          let sectionHtml = '';
-          let sectionHasMatches = false;
-
-          section.topics.forEach(topic => {
-            const visibleItems = topic.items.filter(itemMatchesFilter);
-            if (visibleItems.length === 0) return;
-
-            paperHasMatches = true;
-            sectionHasMatches = true;
-            totalVisibleItems += visibleItems.length;
-
-            // Topic-level stats (always out of full topic items)
-            const topicDone = topic.items.filter(i => getItemStatus(i.id) === 'mastered').length;
-            const topicTotal = topic.items.length;
-            const topicPct = Math.round((topicDone / topicTotal) * 100);
-            const isCollapsed = Boolean(collapsedTopics[topic.id]) && !currentSearch.trim();
-
-            const itemsHtml = visibleItems.map(item => {
-              const st = getItemStatus(item.id);
-              const isChecked = st === 'mastered';
-              const msritBadge = item.msrit
-                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 shrink-0">
-                    MSRIT: ${item.msrit}
-                   </span>`
-                : '';
-
-              return `
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 border-t border-slate-100 dark:border-slate-800/80 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-                  <label class="flex items-start gap-3 cursor-pointer flex-1 select-none">
-                    <input
-                      type="checkbox"
-                      data-item-id="${item.id}"
-                      ${isChecked ? 'checked' : ''}
-                      class="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
-                    />
-                    <span class="text-sm leading-snug ${isChecked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200'}">
-                      ${item.text}
-                    </span>
-                  </label>
-                  <div class="flex items-center gap-2 pl-7 sm:pl-0 shrink-0">
-                    ${msritBadge}
-                    <button
-                      type="button"
-                      data-cycle-id="${item.id}"
-                      title="Click to cycle status"
-                      class="focus:outline-none hover:opacity-85 transition"
-                    >
-                      ${getStatusBadgeHtml(st)}
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('');
-
-            sectionHtml += `
-              <div class="topic-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden ${isCollapsed ? 'collapsed' : ''}" data-topic-id="${topic.id}">
-                <button type="button" data-toggle-topic="${topic.id}" class="w-full px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition">
-                  <div class="flex items-center gap-3">
-                    <svg class="chevron w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">
-                      ${topic.number}
-                    </span>
-                    <h4 class="text-base font-bold text-slate-900 dark:text-white">${topic.title}</h4>
-                  </div>
-                  <div class="flex items-center gap-3 pl-7 sm:pl-0">
-                    <div class="w-28 bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
-                      <div class="progress-fill h-2 rounded-full ${topicPct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width: ${topicPct}%"></div>
-                    </div>
-                    <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 w-16 text-right">
-                      ${topicDone}/${topicTotal} (${topicPct}%)
-                    </span>
-                  </div>
-                </button>
-                <div class="topic-body">
-                  ${itemsHtml}
-                </div>
-              </div>
-            `;
-          });
-
-          if (sectionHasMatches) {
-            paperHtml += `
-              <div class="space-y-3">
-                <div class="flex items-center gap-2 px-1">
-                  <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
-                  <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">${section.sectionTitle}</h3>
-                </div>
-                <div class="space-y-3">
-                  ${sectionHtml}
-                </div>
-              </div>
-            `;
-          }
+      topics.forEach(topic => {
+        const filtered = topic.items.filter(item => {
+          const d = getItemData(item.id);
+          if (q && !item.text.toLowerCase().includes(q) && !(item.msrit && item.msrit.toLowerCase().includes(q))) return false;
+          if (sylFilter === 'msrit') return Boolean(item.msrit);
+          if (sylFilter !== 'all') return d.status === sylFilter;
+          return true;
         });
 
-        if (paperHasMatches) {
-          const accent = paper.paperId === 'p1'
-            ? 'border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/20 text-emerald-800 dark:text-emerald-300'
-            : 'border-sky-500/40 bg-sky-50/40 dark:bg-sky-950/20 text-sky-800 dark:text-sky-300';
+        if (filtered.length === 0) return;
 
-          html += `
-            <section class="space-y-5">
-              <div class="px-4 py-2.5 rounded-xl border ${accent} flex items-center justify-between">
-                <h2 class="text-lg font-extrabold tracking-tight">${paper.paperTitle}</h2>
-                <span class="text-xs font-semibold opacity-80">Section A & Section B</span>
-              </div>
-              <div class="space-y-6">
-                ${paperHtml}
-              </div>
-            </section>
+        const doneCount = topic.items.filter(i => getItemData(i.id).status === 'mastered').length;
+        const pct = Math.round((doneCount / topic.items.length) * 100);
+        const isCollapsed = Boolean(state.collapsed[topic.id]) && !q;
+
+        const rows = filtered.map(item => {
+          const d = getItemData(item.id);
+          const msritTag = item.msrit
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">${item.msrit}</span>`
+            : '';
+
+          const revWidget = `
+            <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-900/80 overflow-hidden shadow-sm">
+              <button type="button" data-rev-dec="${item.id}" title="Decrease Revision" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">−</button>
+              <span class="px-2 py-1 text-[11px] font-semibold tabular-nums text-sky-700 dark:text-sky-400 border-x border-slate-200 dark:border-slate-700/80">Rev: ${d.rev || 0}</span>
+              <button type="button" data-rev-inc="${item.id}" title="Increase Revision" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-emerald-600 dark:text-emerald-400 transition">+</button>
+              <button type="button" data-rev-reset="${item.id}" title="Reset Revision to 0" class="px-2 py-1 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500 dark:text-rose-400 border-l border-slate-200 dark:border-slate-700/80 transition">↺</button>
+            </div>
           `;
-        }
+
+          const pyqControl = topic.isMaths
+            ? `
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 cursor-pointer select-none px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <input type="checkbox" data-pyq-id="${item.id}" ${d.pyq ? 'checked' : ''} class="h-3.5 w-3.5 rounded text-emerald-500 focus:ring-emerald-500" />
+                PYQ
+              </label>
+            `
+            : '';
+
+          return `
+            <div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800/80 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <input type="checkbox" data-check-id="${item.id}" ${d.status === 'mastered' ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0" />
+                <div class="min-w-0">
+                  <p class="text-sm leading-snug ${d.status === 'mastered' ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200'}">${item.text}</p>
+                  ${d.rev > 0 && d.lastRev ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Last revised: ${d.lastRev}</p>` : ''}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pl-6 lg:pl-0 shrink-0">
+                ${msritTag}
+                ${revWidget}
+                ${pyqControl}
+                <button type="button" data-cycle-id="${item.id}" class="hover:opacity-85 transition" title="Click to cycle status">
+                  ${getStatusBadge(d.status)}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden ${isCollapsed ? 'collapsed' : ''}">
+            <button type="button" data-toggle-topic="${topic.id}" class="w-full px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
+              <div class="flex items-center gap-2.5">
+                <svg class="chevron w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${topic.section}</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${topic.title}</h3>
+              </div>
+              <div class="flex items-center gap-3 pl-6 sm:pl-0">
+                <div class="w-24 bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                  <div class="progress-fill h-2 rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${pct}%"></div>
+                </div>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 w-16 text-right">${doneCount}/${topic.items.length} (${pct}%)</span>
+              </div>
+            </button>
+            <div class="topic-body">${rows}</div>
+          </div>
+        `;
       });
 
-      container.innerHTML = html;
-      emptyState.classList.toggle('hidden', totalVisibleItems > 0);
-      bindDynamicEvents();
-    }
+      list.innerHTML = html || `
+        <div class="text-center py-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm text-slate-500 dark:text-slate-400">
+          No sub-topics match your current search or filter.
+        </div>
+      `;
 
-    function bindDynamicEvents() {
-      // Checkboxes
-      document.querySelectorAll('input[data-item-id]').forEach(checkbox => {
-        checkbox.addEventListener('change', (e) => {
-          const id = e.target.getAttribute('data-item-id');
-          setItemStatus(id, e.target.checked ? 'mastered' : 'not-started');
-        });
-      });
-
-      // Status cycle pills
-      document.querySelectorAll('button[data-cycle-id]').forEach(btn => {
+      // Bind dynamic controls
+      list.querySelectorAll('[data-toggle-topic]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-cycle-id');
-          cycleItemStatus(id);
-        });
-      });
-
-      // Topic collapse toggles
-      document.querySelectorAll('button[data-toggle-topic]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-toggle-topic');
-          collapsedTopics[id] = !collapsedTopics[id];
+          const id = btn.dataset.toggleTopic;
+          state.collapsed[id] = !state.collapsed[id];
           saveState();
           renderSyllabus();
         });
       });
-    }
 
-    // ---------------------------------------------------------
-    // 8. TOAST, COPY SUMMARY & RESET MODAL
-    // ---------------------------------------------------------
-    let toastTimer;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2600);
-    }
-
-    function copySummary() {
-      let total = 0, mastered = 0, revision = 0;
-      const lines = [
-        'UPSC CSE 2030 — Mathematics Optional Progress Summary',
-        'Candidate: Nikhilesh Kumar Singh | Target: 380+/500',
-        `Date: ${new Date().toLocaleDateString('en-IN')}`,
-        '--------------------------------------------------'
-      ];
-
-      SYLLABUS_DATA.forEach(paper => {
-        lines.push(`\n${paper.paperTitle}`);
-        paper.sections.forEach(sec => {
-          sec.topics.forEach(topic => {
-            const done = topic.items.filter(i => getItemStatus(i.id) === 'mastered').length;
-            const rev = topic.items.filter(i => getItemStatus(i.id) === 'revision').length;
-            const tTotal = topic.items.length;
-            total += tTotal;
-            mastered += done;
-            revision += rev;
-            const pct = Math.round((done / tTotal) * 100);
-            lines.push(`  • ${topic.title}: ${done}/${tTotal} (${pct}%)${rev ? ` [${rev} Revision Needed]` : ''}`);
-          });
+      list.querySelectorAll('[data-cycle-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = getItemData(btn.dataset.cycleId);
+          const idx = STATUS_ORDER.indexOf(d.status);
+          d.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+          saveState();
+          renderSyllabus();
+          renderDashboard();
         });
       });
 
-      const overallPct = total ? Math.round((mastered / total) * 100) : 0;
-      lines.splice(3, 0, `Overall: ${mastered}/${total} Mastered (${overallPct}%) | ${revision} Revision Needed`);
-
-      const textArea = document.createElement('textarea');
-      textArea.value = lines.join('\n');
-      textArea.style.position = 'fixed';
-      textArea.style.left = '-9999px';
-      document.body.appendChild(textArea);
-      textArea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Progress summary copied to clipboard!');
-      } catch (err) {
-        showToast('Could not copy summary.');
-      }
-      document.body.removeChild(textArea);
-    }
-
-    // ---------------------------------------------------------
-    // 9. EVENT LISTENERS & INIT
-    // ---------------------------------------------------------
-    function initEvents() {
-      // Search
-      document.getElementById('search-input').addEventListener('input', (e) => {
-        currentSearch = e.target.value;
-        renderSyllabus();
+      list.querySelectorAll('[data-check-id]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const d = getItemData(cb.dataset.checkId);
+          d.status = e.target.checked ? 'mastered' : 'not-started';
+          saveState();
+          renderSyllabus();
+          renderDashboard();
+        });
       });
 
-      // Filters
-      document.querySelectorAll('.filter-btn').forEach(btn => {
+      list.querySelectorAll('[data-rev-dec]').forEach(btn => {
         btn.addEventListener('click', () => {
-          currentFilter = btn.getAttribute('data-filter');
-          document.querySelectorAll('.filter-btn').forEach(b => {
-            b.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
-          });
-          if (currentFilter === 'msrit') {
-            btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-amber-500 text-white shadow-sm';
-          } else {
-            btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-sm';
-          }
+          const d = getItemData(btn.dataset.revDec);
+          const next = Math.max(0, (d.rev || 0) - 1);
+          d.rev = next;
+          if (next === 0) d.lastRev = '';
+          saveState();
           renderSyllabus();
         });
       });
 
-      // Clear filters button
-      document.getElementById('clear-filters-btn').addEventListener('click', () => {
-        currentSearch = '';
-        currentFilter = 'all';
-        document.getElementById('search-input').value = '';
-        document.querySelector('.filter-btn[data-filter="all"]').click();
+      list.querySelectorAll('[data-rev-inc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = getItemData(btn.dataset.revInc);
+          d.rev = (d.rev || 0) + 1;
+          d.lastRev = new Date().toLocaleDateString('en-GB');
+          saveState();
+          renderSyllabus();
+          showToast(`Revision #${d.rev} logged!`);
+        });
       });
 
-      // Expand / Collapse all
-      document.getElementById('expand-all-btn').addEventListener('click', () => {
-        collapsedTopics = {};
-        saveState();
-        renderSyllabus();
+      list.querySelectorAll('[data-rev-reset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = getItemData(btn.dataset.revReset);
+          d.rev = 0;
+          d.lastRev = '';
+          saveState();
+          renderSyllabus();
+          showToast('Revision count reset to 0.');
+        });
       });
 
-      document.getElementById('collapse-all-btn').addEventListener('click', () => {
-        SYLLABUS_DATA.forEach(p => p.sections.forEach(s => s.topics.forEach(t => {
-          collapsedTopics[t.id] = true;
-        })));
-        saveState();
-        renderSyllabus();
-      });
-
-      // Copy Summary
-      document.getElementById('export-btn').addEventListener('click', copySummary);
-
-      // Reset Modal
-      const resetModal = document.getElementById('reset-modal');
-      document.getElementById('reset-btn').addEventListener('click', () => {
-        resetModal.classList.remove('hidden');
-        resetModal.classList.add('flex');
-      });
-      document.getElementById('cancel-reset-btn').addEventListener('click', () => {
-        resetModal.classList.add('hidden');
-        resetModal.classList.remove('flex');
-      });
-      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
-        progressState = {};
-        collapsedTopics = {};
-        saveState();
-        resetModal.classList.add('hidden');
-        resetModal.classList.remove('flex');
-        renderSyllabus();
-        updateDashboard();
-        showToast('All progress has been reset.');
+      list.querySelectorAll('[data-pyq-id]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const d = getItemData(cb.dataset.pyqId);
+          d.pyq = e.target.checked;
+          saveState();
+        });
       });
     }
 
-    // Boot
+    // =========================================================================
+    // 7. MODULE 3: ERROR LOG & FORMULA BOX
+    // =========================================================================
+    function renderErrors() {
+      const container = document.getElementById('error-list');
+      const q = document.getElementById('err-search').value.trim().toLowerCase();
+      const topicFilter = document.getElementById('err-filter-topic').value;
+
+      const list = state.errors.filter(e => {
+        if (topicFilter !== 'all' && e.topic !== topicFilter) return false;
+        if (q && !`${e.topic} ${e.title} ${e.mistake} ${e.fix}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm text-slate-500 dark:text-slate-400">No error entries found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(e => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">${e.topic}</span>
+                <span class="text-[10px] text-slate-400">${e.date || ''}</span>
+              </div>
+              <button data-del-err="${e.id}" class="text-slate-400 hover:text-rose-500 transition text-xs font-semibold">Delete</button>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-2">${e.title}</h4>
+            <div class="mt-2.5 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/40">
+              <p class="text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400">Trap / Mistake</p>
+              <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">${e.mistake}</p>
+            </div>
+            <div class="mt-2 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/40">
+              <p class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Correct Rule / Fix</p>
+              <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">${e.fix}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-del-err]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.errors = state.errors.filter(item => item.id !== btn.dataset.delErr);
+          saveState();
+          renderErrors();
+          showToast('Error entry deleted.');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. MODULE 4: WEEKLY REVIEW & BACKUP
+    // =========================================================================
+    function renderWeekly() {
+      const container = document.getElementById('weekly-list');
+      container.innerHTML = WEEKLY_CHECKLIST_ITEMS.map(item => `
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/50 transition">
+          <input type="checkbox" data-wk-id="${item.id}" ${state.weekly[item.id] ? 'checked' : ''} class="h-4 w-4 rounded text-emerald-500 focus:ring-emerald-500" />
+          <span class="text-sm font-medium ${state.weekly[item.id] ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}">${item.text}</span>
+        </label>
+      `).join('');
+
+      container.querySelectorAll('[data-wk-id]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          state.weekly[cb.dataset.wkId] = e.target.checked;
+          saveState();
+          renderWeekly();
+        });
+      });
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `upsc-2030-backup-${getTodayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded!');
+    }
+
+    function copySummaryText() {
+      const lines = [
+        'UPSC CSE 2030 Command Center — Progress Report',
+        'Candidate: Nikhilesh Kumar Singh | IAS 1st Pref | Maths 380+ Target',
+        `Date: ${new Date().toLocaleDateString('en-IN')} | Streak: ${state.streak} days`,
+        '------------------------------------------------------------'
+      ];
+      ['p1', 'p2', 'gs', 'csat'].forEach(key => {
+        lines.push(`\n[${key.toUpperCase()}]`);
+        SYLLABUS[key].forEach(topic => {
+          const done = topic.items.filter(i => getItemData(i.id).status === 'mastered').length;
+          const pct = Math.round((done / topic.items.length) * 100);
+          lines.push(`  • ${topic.title}: ${done}/${topic.items.length} (${pct}%)`);
+        });
+      });
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Summary copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy summary.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 8.5. MODULE 5: AI MENTOR (GEMINI API)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Lightweight, XSS-safe Markdown renderer for AI Mentor replies
+    function formatMarkdown(rawText) {
+      if (!rawText) return '';
+
+      // 1. Escape HTML first so user/model HTML is never executed
+      let text = escapeHtml(rawText);
+
+      // 2. Preserve fenced ```code``` blocks using placeholders
+      const codeBlocks = [];
+      text = text.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(
+          `<pre class="my-2 p-3 rounded-xl bg-slate-950 text-slate-100 border border-slate-800 overflow-x-auto text-xs font-mono leading-relaxed"><code>${code.trim()}</code></pre>`
+        );
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      // 3. Process line-by-line for headings, bullets, and paragraphs
+      const lines = text.split('\n');
+      const out = [];
+      let inList = false;
+
+      const formatInline = (line) => {
+        return line
+          // Inline `code`
+          .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[11px]">$1</code>')
+          // **bold**
+          .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>')
+          // *italic*
+          .replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, '<em class="italic">$1</em>');
+      };
+
+      const closeList = () => {
+        if (inList) {
+          out.push('</ul>');
+          inList = false;
+        }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        // Placeholder for fenced code block
+        if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
+          closeList();
+          out.push(trimmed);
+          continue;
+        }
+
+        // Empty line
+        if (!trimmed) {
+          closeList();
+          out.push('<div class="h-1.5"></div>');
+          continue;
+        }
+
+        // Headings (### / ## / #)
+        const h3Match = trimmed.match(/^###\s+(.+)$/);
+        if (h3Match) {
+          closeList();
+          out.push(`<div class="font-bold text-sm text-indigo-700 dark:text-indigo-300 mt-2.5 mb-1">${formatInline(h3Match[1])}</div>`);
+          continue;
+        }
+        const h2Match = trimmed.match(/^##\s+(.+)$/);
+        if (h2Match) {
+          closeList();
+          out.push(`<div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-3 mb-1">${formatInline(h2Match[1])}</div>`);
+          continue;
+        }
+        const h1Match = trimmed.match(/^#\s+(.+)$/);
+        if (h1Match) {
+          closeList();
+          out.push(`<div class="font-extrabold text-base text-slate-900 dark:text-white mt-3 mb-1.5 border-b border-slate-200 dark:border-slate-800 pb-1">${formatInline(h1Match[1])}</div>`);
+          continue;
+        }
+
+        // Bullet list items (* or -)
+        const bulletMatch = trimmed.match(/^[\*\-]\s+(.+)$/);
+        if (bulletMatch) {
+          if (!inList) {
+            out.push('<ul class="list-disc pl-5 space-y-1 my-1">');
+            inList = true;
+          }
+          out.push(`<li>${formatInline(bulletMatch[1])}</li>`);
+          continue;
+        }
+
+        // Regular paragraph line
+        closeList();
+        out.push(`<div>${formatInline(trimmed)}</div>`);
+      }
+
+      closeList();
+
+      let html = out.join('');
+
+      // 4. Restore fenced code blocks
+      codeBlocks.forEach((block, idx) => {
+        html = html.replace(`@@CODEBLOCK_${idx}@@`, block);
+      });
+
+      return html;
+    }
+
+    function renderAIChat() {
+      const box = document.getElementById('ai-chat-box');
+      if (!box) return;
+      box.innerHTML = state.aiChat.map(m => {
+        const isUser = m.role === 'user';
+        const contentHtml = isUser ? escapeHtml(m.text) : formatMarkdown(m.text);
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-sm ${
+              isUser
+                ? 'bg-indigo-600 text-white rounded-br-sm whitespace-pre-wrap'
+                : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-bl-sm space-y-0.5'
+            }">${contentHtml}</div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getTrackerContextSummary() {
+      let mathsDone = 0, mathsTotal = 0;
+      ['p1', 'p2'].forEach(k => SYLLABUS[k].forEach(t => t.items.forEach(i => {
+        mathsTotal++;
+        if (getItemData(i.id).status === 'mastered') mathsDone++;
+      })));
+      return `User: Nikhilesh Kumar Singh (MSRIT B.E. Civil Engineering, target 9.5 SGPA, UPSC CSE 2030 Prelims May 15 2030, IAS 1st Pref, Maths Optional 380+/500). Maths Optional Progress: ${mathsDone}/${mathsTotal} mastered. Current Streak: ${state.streak} days.`;
+    }
+
+    async function sendAIMessage(promptText) {
+      const text = promptText.trim();
+      if (!text) return;
+
+      const sendBtn = document.getElementById('ai-send-btn');
+      const input = document.getElementById('ai-input');
+      state.aiChat.push({ role: 'user', text });
+      saveState();
+      renderAIChat();
+      input.value = '';
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+
+      const apiKey = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const selectedLang = localStorage.getItem(AI_LANG_STORAGE) || 'english';
+      const langInstruction = selectedLang === 'hindi'
+        ? 'Strictly reply in clear, simple Hindi (Devanagari script), keeping mathematical formulas and technical terms standard.'
+        : selectedLang === 'hinglish'
+          ? 'Strictly reply in simple Hinglish (Hindi written in English/Roman alphabet).'
+          : 'Strictly reply in clear, concise English only.';
+
+      const payload = {
+        contents: state.aiChat.slice(-10).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        })),
+        systemInstruction: {
+          parts: [{
+            text: `You are a concise, practical UPSC CSE 2030 Mentor and Mathematics Optional tutor. ${langInstruction} ${getTrackerContextSummary()} Give clear, step-by-step, exam-focused answers.`
+          }]
+        }
+      };
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          state.aiChat.push({ role: 'model', text: reply });
+        } else {
+          const errMsg = data?.error?.message || 'No response received. On GitHub Pages, make sure your Gemini API key is saved via the 🔑 API Key button.';
+          state.aiChat.push({ role: 'model', text: `⚠️ ${errMsg}` });
+        }
+      } catch (err) {
+        state.aiChat.push({ role: 'model', text: '⚠️ Network/API error. Please check your internet connection and API key.' });
+      }
+
+      saveState();
+      renderAIChat();
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send';
+    }
+
+    // =========================================================================
+    // 9. EVENT BINDINGS & INIT
+    // =========================================================================
+    function initEvents() {
+      // Main Nav
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchNav(btn.dataset.nav));
+      });
+      document.querySelectorAll('.jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchNav(btn.dataset.jump));
+      });
+
+      // Daily 3-Slot Lock
+      ['1', '2', '3'].forEach(n => {
+        document.getElementById(`slot${n}-text`).addEventListener('input', (e) => {
+          state.dailySlots[`s${n}Text`] = e.target.value;
+          saveState();
+        });
+        document.getElementById(`slot${n}-check`).addEventListener('change', (e) => {
+          state.dailySlots[`s${n}Done`] = e.target.checked;
+          saveState();
+          renderDashboard();
+        });
+      });
+
+      document.getElementById('complete-day-btn').addEventListener('click', () => {
+        const today = getTodayKey();
+        if (state.lastStreakDate === today) return;
+        state.streak += 1;
+        state.lastStreakDate = today;
+        saveState();
+        renderDashboard();
+        showToast(`Streak increased to ${state.streak} days!`);
+      });
+
+      // Syllabus Sub-tabs & Filters
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSubtab = btn.dataset.subtab;
+          document.querySelectorAll('.subtab-btn').forEach(b => {
+            b.className = b === btn
+              ? 'subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm'
+              : 'subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+          });
+          renderSyllabus();
+        });
+      });
+
+      document.getElementById('syl-search').addEventListener('input', (e) => {
+        sylSearch = e.target.value;
+        renderSyllabus();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sylFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = b.dataset.filter === 'msrit'
+              ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
+              : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+          });
+          btn.className = sylFilter === 'msrit'
+            ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-white'
+            : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white';
+          renderSyllabus();
+        });
+      });
+
+      // Error Log Form & Search
+      document.getElementById('error-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.errors.unshift({
+          id: `err-${Date.now()}`,
+          topic: document.getElementById('err-topic').value,
+          title: document.getElementById('err-title').value.trim(),
+          mistake: document.getElementById('err-mistake').value.trim(),
+          fix: document.getElementById('err-fix').value.trim(),
+          date: new Date().toLocaleDateString('en-IN')
+        });
+        saveState();
+        e.target.reset();
+        renderErrors();
+        showToast('Error entry saved!');
+      });
+
+      document.getElementById('err-search').addEventListener('input', renderErrors);
+      document.getElementById('err-filter-topic').addEventListener('change', renderErrors);
+
+      // Weekly Reset & Backup
+      document.getElementById('reset-weekly-btn').addEventListener('click', () => {
+        state.weekly = {};
+        saveState();
+        renderWeekly();
+        showToast('Weekly checklist cleared.');
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', exportJSON);
+      document.getElementById('copy-summary-btn').addEventListener('click', copySummaryText);
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            state = {
+              ...state,
+              ...parsed,
+              dailySlots: { ...state.dailySlots, ...(parsed.dailySlots || {}) },
+              items: parsed.items || {},
+              collapsed: parsed.collapsed || {},
+              errors: Array.isArray(parsed.errors) ? parsed.errors : [...DEFAULT_ERROR_LOG],
+              weekly: parsed.weekly || {}
+            };
+            saveState();
+            renderDashboard();
+            renderSyllabus();
+            renderErrors();
+            renderWeekly();
+            showToast('Backup imported successfully!');
+          } catch (err) {
+            showToast('Invalid JSON backup file.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Reset Revisions Modal
+      const revModal = document.getElementById('reset-revs-modal');
+      document.getElementById('open-reset-revs-btn').addEventListener('click', () => {
+        revModal.classList.remove('hidden');
+        revModal.classList.add('flex');
+      });
+      document.getElementById('cancel-reset-revs-btn').addEventListener('click', () => {
+        revModal.classList.add('hidden');
+        revModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-reset-revs-btn').addEventListener('click', () => {
+        Object.keys(state.items).forEach(id => {
+          state.items[id].rev = 0;
+          state.items[id].lastRev = '';
+        });
+        saveState();
+        revModal.classList.add('hidden');
+        revModal.classList.remove('flex');
+        renderSyllabus();
+        showToast('All revision counts reset to 0.');
+      });
+
+      // Reset Modal
+      const modal = document.getElementById('reset-modal');
+      document.getElementById('open-reset-btn').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          items: {}, collapsed: {}, streak: 0, lastStreakDate: '',
+          dailySlots: { date: getTodayKey(), s1Text: '', s1Done: false, s2Text: '', s2Done: false, s3Text: '', s3Done: false },
+          errors: [...DEFAULT_ERROR_LOG], weekly: {},
+          aiChat: [
+            { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily 3-Slot plan ke liye kuch bhi puchhein.' }
+          ]
+        };
+        saveState();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        renderDashboard();
+        renderSyllabus();
+        renderErrors();
+        renderWeekly();
+        renderAIChat();
+        showToast('All data reset.');
+      });
+
+      // AI Mentor Controls
+      const aiLangSelect = document.getElementById('ai-lang-select');
+      aiLangSelect.value = localStorage.getItem(AI_LANG_STORAGE) || 'english';
+      aiLangSelect.addEventListener('change', (e) => {
+        localStorage.setItem(AI_LANG_STORAGE, e.target.value);
+        showToast(`AI language set to ${e.target.options[e.target.selectedIndex].text.replace('🌐 ', '')}`);
+      });
+
+      document.getElementById('ai-key-toggle-btn').addEventListener('click', () => {
+        const panel = document.getElementById('ai-key-panel');
+        panel.classList.toggle('hidden');
+        document.getElementById('ai-api-key-input').value = localStorage.getItem(AI_KEY_STORAGE) || '';
+      });
+
+      document.getElementById('ai-save-key-btn').addEventListener('click', () => {
+        const key = document.getElementById('ai-api-key-input').value.trim();
+        localStorage.setItem(AI_KEY_STORAGE, key);
+        document.getElementById('ai-key-panel').classList.add('hidden');
+        showToast(key ? 'API key saved locally!' : 'API key cleared.');
+      });
+
+      document.getElementById('ai-clear-btn').addEventListener('click', () => {
+        state.aiChat = [
+          { role: 'model', text: 'Chat cleared! Kuch naya puchhein — Maths Optional doubt, PYQ, ya Daily 3-Slot plan.' }
+        ];
+        saveState();
+        renderAIChat();
+      });
+
+      document.getElementById('ai-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendAIMessage(document.getElementById('ai-input').value);
+      });
+
+      document.querySelectorAll('.ai-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sendAIMessage(btn.dataset.aiPrompt);
+        });
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       loadState();
       updateCountdown();
       initEvents();
-      updateDashboard();
-      renderSyllabus();
+      switchNav('dashboard');
     });
   </script>
 </body>
