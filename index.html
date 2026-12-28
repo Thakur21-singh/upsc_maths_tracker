@@ -396,4 +396,1817 @@
         <div class="flex flex-wrap items-center gap-3 shrink-0">
           <div class="flex items-center gap-2">
             <label for="sgpa-mode-select" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Mode:</label>
-            <select id="sgpa-mode-select" class="px-3 py-2 rounded-xl text-xs font-semibold
+            <select id="sgpa-mode-select" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="avg3">3-Test Average</option>
+              <option value="best2">Best 2 of 3</option>
+            </select>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white shadow-sm text-center min-w-[115px]">
+            <p id="sgpa-sem-label" class="text-[10px] font-semibold uppercase tracking-wider text-indigo-200">Sem 1 SGPA</p>
+            <p id="sgpa-live-score" class="text-2xl font-extrabold tabular-nums">0.00</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-sm text-center min-w-[115px]">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-emerald-100">Overall CGPA</p>
+            <p id="cgpa-live-score" class="text-2xl font-extrabold tabular-nums">0.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Semester Switcher Pills (Sem 1 - Sem 8) -->
+      <div class="flex flex-wrap items-center gap-2" id="sem-switcher"></div>
+
+      <!-- Quick Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button id="toggle-add-sub-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+            + Add Subject
+          </button>
+          <button id="sgpa-fill-47" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            Set Sem SEE = 47/50
+          </button>
+          <button id="sgpa-fill-49" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition">
+            Set Sem SEE = 49/50
+          </button>
+        </div>
+        <span id="sgpa-credits-summary" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+          Total Credits: 0 | Credit Points: 0 / 0
+        </span>
+      </div>
+
+      <!-- Add Subject Collapsible Form -->
+      <form id="add-sub-form" class="hidden bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/60 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Add Subject to <span id="add-sub-sem-title">Sem 1</span></h3>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+          <input id="new-sub-name" type="text" required placeholder="Subject Name" class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-sub-code" type="text" placeholder="Code (e.g. CV31)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-sub-cr" type="number" min="0" max="10" required placeholder="Credits" value="3" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-sub-c1" type="number" min="0" max="30" step="0.5" placeholder="CIE 1 (/30)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="new-sub-c2" type="number" min="0" max="30" step="0.5" placeholder="CIE 2 (/30)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-400">CA / Lab (/20):</label>
+            <input id="new-sub-ca" type="number" min="0" max="20" step="0.5" value="20" class="w-20 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="cancel-add-sub-btn" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Save Subject</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Interactive Calculator Table -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr class="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <th class="px-4 py-3">Subject (Code)</th>
+              <th class="px-3 py-3 text-center">Cr</th>
+              <th class="px-2 py-3 text-center">C1</th>
+              <th class="px-2 py-3 text-center">C2</th>
+              <th class="px-2 py-3 text-center">CA/Lab</th>
+              <th class="px-2 py-3 text-center text-indigo-600 dark:text-indigo-400">CIE 3 (/30)</th>
+              <th class="px-2 py-3 text-center text-indigo-600 dark:text-indigo-400">SEE (/50)</th>
+              <th class="px-3 py-3 text-center">Avg (/30)</th>
+              <th class="px-3 py-3 text-center">CIE (/50)</th>
+              <th class="px-3 py-3 text-center">Total</th>
+              <th class="px-3 py-3 text-center">Grade</th>
+              <th class="px-3 py-3 text-center">Pts</th>
+              <th class="px-2 py-3 text-center">Del</th>
+            </tr>
+          </thead>
+          <tbody id="sgpa-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         MODULE 3: ERROR LOG & FORMULA BOX
+         =================================================== -->
+    <section id="view-errors" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Log a Maths Mistake / Trap</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Record silly mistakes, tricky conditions, and key formulas so you never repeat them in the exam.</p>
+
+        <form id="error-form" class="mt-4 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Chapter / Topic</label>
+              <select id="err-topic" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="Linear Algebra">Linear Algebra</option>
+                <option value="Calculus">Calculus</option>
+                <option value="Analytic Geometry (3D)">Analytic Geometry (3D)</option>
+                <option value="ODE">ODE</option>
+                <option value="Dynamics & Statics">Dynamics & Statics</option>
+                <option value="Vector Analysis">Vector Analysis</option>
+                <option value="Modern Algebra">Modern Algebra</option>
+                <option value="Real Analysis">Real Analysis</option>
+                <option value="Complex Analysis">Complex Analysis</option>
+                <option value="Linear Programming">Linear Programming</option>
+                <option value="PDE">PDE</option>
+                <option value="Numerical Analysis">Numerical Analysis & CS</option>
+                <option value="Mechanics & Fluid Dynamics">Mechanics & Fluid Dynamics</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Sub-topic / Title</label>
+              <input id="err-title" type="text" required placeholder="e.g., Clairaut's Equation"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Mistake / Trap Description</label>
+            <textarea id="err-mistake" rows="2" required placeholder="What went wrong or what trap did you miss?"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Correct Rule / Fix</label>
+            <textarea id="err-fix" rows="2" required placeholder="Exact formula, theorem condition, or step to remember..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              + Save Error Entry
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <input id="err-search" type="text" placeholder="Search error logs..."
+          class="flex-1 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="err-filter-topic" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">All Chapters</option>
+          <option value="Linear Algebra">Linear Algebra</option>
+          <option value="Calculus">Calculus</option>
+          <option value="Analytic Geometry (3D)">Analytic Geometry (3D)</option>
+          <option value="ODE">ODE</option>
+          <option value="Dynamics & Statics">Dynamics & Statics</option>
+          <option value="Vector Analysis">Vector Analysis</option>
+          <option value="Modern Algebra">Modern Algebra</option>
+          <option value="Real Analysis">Real Analysis</option>
+          <option value="Complex Analysis">Complex Analysis</option>
+          <option value="Linear Programming">Linear Programming</option>
+          <option value="PDE">PDE</option>
+          <option value="Numerical Analysis">Numerical Analysis & CS</option>
+          <option value="Mechanics & Fluid Dynamics">Mechanics & Fluid Dynamics</option>
+        </select>
+      </div>
+
+      <div id="error-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ===================================================
+         MODULE 4: WEEKLY REVIEW & BACKUP
+         =================================================== -->
+    <section id="view-review" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sunday Revision Checklist</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Weekly maintenance ritual to keep retention razor-sharp.</p>
+          </div>
+          <button id="reset-weekly-btn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+            Clear for New Week
+          </button>
+        </div>
+        <div id="weekly-list" class="space-y-2.5 mt-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Backup & Sync (Phone ↔ Laptop)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Export a JSON file to back up your UPSC progress, custom targets, and all 8 semesters of SGPA/CGPA data.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button id="export-json-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+              ⬇ Export Backup (JSON)
+            </button>
+            <label class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+              ⬆ Import Backup (JSON)
+              <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Reports & Danger Zone</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Copy a clean plain-text progress summary or wipe local data cleanly.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button id="copy-summary-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm">
+              📋 Copy Summary Text
+            </button>
+            <button id="open-reset-revs-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition">
+              ↺ Reset All Revision Counts
+            </button>
+            <button id="open-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
+              Reset All Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         MODULE 5: AI MENTOR (GEMINI API)
+         =================================================== -->
+    <section id="view-ai" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">✨ UPSC 2030 AI Mentor</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Maths Optional doubt solver, PYQ quizzer & Daily 3-Slot planner.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ai-lang-select" title="AI Reply Language" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="english">🌐 English</option>
+              <option value="hinglish">🌐 Hinglish</option>
+              <option value="hindi">🌐 Hindi</option>
+            </select>
+            <button id="ai-key-toggle-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              🔑 API Key
+            </button>
+            <button id="ai-clear-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
+              Clear Chat
+            </button>
+          </div>
+        </div>
+
+        <div id="ai-key-panel" class="hidden p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
+          <p class="text-xs text-slate-600 dark:text-slate-400">
+            For <strong>GitHub Pages</strong>, paste your free Gemini API key from Google AI Studio (<code class="font-mono">aistudio.google.com</code>). It is saved <strong>only in your browser</strong>.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="ai-api-key-input" type="password" placeholder="AIza..."
+              class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="ai-save-key-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              Save Key
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button data-ai-prompt="Suggest my Daily 3-Slot Lock for today (Maths Optional, MSRIT Civil, and GS) based on my current syllabus progress and custom targets." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+            🗓 Plan Today's 3 Slots
+          </button>
+          <button data-ai-prompt="Give me 2 UPSC CSE Maths Optional PYQ-level practice questions from Linear Algebra or ODE with concise solution hints." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition">
+            📝 2 Maths Practice Qs
+          </button>
+          <button data-ai-prompt="Explain Clairaut's equation singular solution trap in simple Hinglish with one solved example." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+            💡 Clairaut's Trap
+          </button>
+        </div>
+
+        <div id="ai-chat-box" class="h-80 sm:h-96 overflow-y-auto space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800"></div>
+
+        <form id="ai-form" class="flex gap-2">
+          <input id="ai-input" type="text" required placeholder="Ask any Maths Optional doubt, GS question, or error-log fix..."
+            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="ai-send-btn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition disabled:opacity-50">
+            Send
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER SYLLABUS DATA
+    // =========================================================================
+    const SYLLABUS = {
+      p1: [
+        {
+          section: 'Section A',
+          id: 'p1-la', title: '1. Linear Algebra', isMaths: true,
+          items: [
+            { id: 'la-1', text: 'Vector spaces over R and C' },
+            { id: 'la-2', text: 'Subspaces, linear dependence and independence' },
+            { id: 'la-3', text: 'Bases and dimension' },
+            { id: 'la-4', text: 'Kernel and image, Rank-Nullity theorem' },
+            { id: 'la-5', text: 'Matrix representation of a linear transformation' },
+            { id: 'la-6', text: 'Change of basis' },
+            { id: 'la-7', text: 'Algebra of matrices, elementary row/column operations', msrit: '26MAV11' },
+            { id: 'la-8', text: 'Echelon form, rank, and inverse of a matrix', msrit: '26MAV11' },
+            { id: 'la-9', text: 'Systems of linear equations (consistency & solutions)', msrit: '26MAV11' },
+            { id: 'la-10', text: 'Eigenvalues and eigenvectors', msrit: '26MAV11' },
+            { id: 'la-11', text: 'Cayley-Hamilton theorem' },
+            { id: 'la-12', text: 'Symmetric, skew-symmetric, Hermitian, skew-Hermitian, orthogonal, unitary matrices' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p1-calc', title: '2. Calculus', isMaths: true,
+          items: [
+            { id: 'calc-1', text: 'Real numbers, limits, continuity, and differentiability', msrit: '26MAV11' },
+            { id: 'calc-2', text: "Mean Value Theorems (Rolle's, Lagrange's, Cauchy's)", msrit: '26MAV11' },
+            { id: 'calc-3', text: "Taylor's theorem with remainders, indeterminate forms", msrit: '26MAV11' },
+            { id: 'calc-4', text: 'Maxima and minima, asymptotes, and curve tracing', msrit: '26MAV11' },
+            { id: 'calc-5', text: 'Functions of 2 or 3 variables: limits, continuity, partial derivatives', msrit: '26MAV11' },
+            { id: 'calc-6', text: "Maxima and minima (including Lagrange's multipliers)", msrit: '26MAV11' },
+            { id: 'calc-7', text: 'Jacobians', msrit: '26MAV11' },
+            { id: 'calc-8', text: 'Riemann integration and improper integrals' },
+            { id: 'calc-9', text: 'Double and triple integrals (evaluation & change of order/variables)', msrit: 'Sem 1-2' },
+            { id: 'calc-10', text: 'Applications: areas, surfaces, and volumes', msrit: 'Sem 1-2' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p1-ag', title: '3. Analytic Geometry (3D)', isMaths: true,
+          items: [
+            { id: 'ag-1', text: 'Cartesian and polar coordinates in 3D' },
+            { id: 'ag-2', text: 'Second-degree equations in 3 variables (canonical forms)' },
+            { id: 'ag-3', text: 'Straight lines in 3D' },
+            { id: 'ag-4', text: 'Shortest distance between two skew lines' },
+            { id: 'ag-5', text: 'Plane' },
+            { id: 'ag-6', text: 'Sphere, cone, and cylinder' },
+            { id: 'ag-7', text: 'Paraboloid, ellipsoid, hyperboloid (one and two sheets)' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p1-ode', title: '4. Ordinary Differential Equations (ODE)', isMaths: true,
+          items: [
+            { id: 'ode-1', text: 'Exact, non-exact, and integrating factors', msrit: 'Sem 1-2' },
+            { id: 'ode-2', text: 'Orthogonal trajectories', msrit: 'Sem 1-2' },
+            { id: 'ode-3', text: "Clairaut's equation and singular solutions" },
+            { id: 'ode-4', text: 'Higher-order linear ODEs with constant coefficients (CF & PI)', msrit: 'Sem 1-2' },
+            { id: 'ode-5', text: 'Euler-Cauchy equations', msrit: 'Sem 1-2' },
+            { id: 'ode-6', text: 'Variation of parameters', msrit: 'Sem 1-2' },
+            { id: 'ode-7', text: 'Laplace and Inverse Laplace transforms', msrit: 'CV31' },
+            { id: 'ode-8', text: 'Solving initial value problems (IVPs) using Laplace', msrit: 'CV31' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p1-ds', title: '5. Dynamics & Statics', isMaths: true,
+          items: [
+            { id: 'ds-1', text: 'Rectilinear motion and Simple Harmonic Motion (SHM)' },
+            { id: 'ds-2', text: 'Motion in a plane, projectiles, and constrained motion' },
+            { id: 'ds-3', text: 'Work, energy, and conservation of energy' },
+            { id: 'ds-4', text: "Central force orbits and Kepler's laws" },
+            { id: 'ds-5', text: 'Equilibrium of systems of particles' },
+            { id: 'ds-6', text: 'Friction and common catenary' },
+            { id: 'ds-7', text: 'Principle of virtual work and stability of equilibrium' },
+            { id: 'ds-8', text: 'Equilibrium of forces in 3D' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p1-va', title: '6. Vector Analysis', isMaths: true,
+          items: [
+            { id: 'va-1', text: 'Scalar and vector fields, differentiation of vector fields', msrit: 'Sem 1-2' },
+            { id: 'va-2', text: 'Gradient, divergence, and curl (Cartesian & cylindrical coordinates)', msrit: 'Sem 1-2' },
+            { id: 'va-3', text: 'Vector identities', msrit: 'Sem 1-2' },
+            { id: 'va-4', text: 'Curvature and torsion, Serret-Frenet formulae' },
+            { id: 'va-5', text: "Gauss's divergence theorem", msrit: 'Sem 1-2' },
+            { id: 'va-6', text: "Stokes' theorem", msrit: 'Sem 1-2' },
+            { id: 'va-7', text: "Green's identities", msrit: 'Sem 1-2' }
+          ]
+        }
+      ],
+      p2: [
+        {
+          section: 'Section A',
+          id: 'p2-ma', title: '1. Modern Algebra', isMaths: true,
+          items: [
+            { id: 'ma-1', text: 'Groups, subgroups, and cyclic groups' },
+            { id: 'ma-2', text: "Cosets and Lagrange's theorem" },
+            { id: 'ma-3', text: 'Normal subgroups and quotient groups' },
+            { id: 'ma-4', text: 'Group homomorphisms and isomorphism theorems' },
+            { id: 'ma-5', text: "Permutation groups and Cayley's theorem" },
+            { id: 'ma-6', text: 'Rings, subrings, ideals, and ring homomorphisms' },
+            { id: 'ma-7', text: 'Integral domains' },
+            { id: 'ma-8', text: 'PID, Euclidean Domain (ED), and UFD' },
+            { id: 'ma-9', text: 'Fields and quotient fields' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p2-ra', title: '2. Real Analysis', isMaths: true,
+          items: [
+            { id: 'ra-1', text: 'Real number system as an ordered field (least upper bound property)' },
+            { id: 'ra-2', text: 'Sequences and series of real numbers' },
+            { id: 'ra-3', text: 'Cauchy sequences and completeness' },
+            { id: 'ra-4', text: 'Continuity and uniform continuity' },
+            { id: 'ra-5', text: 'Properties of continuous functions on compact sets' },
+            { id: 'ra-6', text: 'Partial derivatives, maxima and minima of multivariable functions' },
+            { id: 'ra-7', text: 'Riemann integral and improper integrals' },
+            { id: 'ra-8', text: 'Fundamental Theorems of Integral Calculus' },
+            { id: 'ra-9', text: 'Sequences and series of functions (pointwise & uniform convergence)' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p2-ca', title: '3. Complex Analysis', isMaths: true,
+          items: [
+            { id: 'ca-1', text: 'Cauchy-Riemann equations and analytic functions' },
+            { id: 'ca-2', text: "Cauchy's theorem and Cauchy's integral formula" },
+            { id: 'ca-3', text: "Power series and Taylor's series" },
+            { id: 'ca-4', text: "Singularities and Laurent's series" },
+            { id: 'ca-5', text: "Cauchy's residue theorem" },
+            { id: 'ca-6', text: 'Contour integration' }
+          ]
+        },
+        {
+          section: 'Section A',
+          id: 'p2-lpp', title: '4. Linear Programming (LPP)', isMaths: true,
+          items: [
+            { id: 'lpp-1', text: 'Formulation, basic solutions, basic feasible solutions, optimal solutions', msrit: 'CV41' },
+            { id: 'lpp-2', text: 'Graphical method', msrit: 'CV41' },
+            { id: 'lpp-3', text: 'Simplex method', msrit: 'CV41' },
+            { id: 'lpp-4', text: 'Duality in linear programming', msrit: 'CV41' },
+            { id: 'lpp-5', text: 'Transportation problems' },
+            { id: 'lpp-6', text: 'Assignment problems' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p2-pde', title: '5. Partial Differential Equations (PDE)', isMaths: true,
+          items: [
+            { id: 'pde-1', text: 'Family of surfaces in 3D and PDE formulation' },
+            { id: 'pde-2', text: "Quasilinear first-order PDEs (Cauchy's method of characteristics)" },
+            { id: 'pde-3', text: 'Second-order linear PDEs with constant coefficients and canonical forms' },
+            { id: 'pde-4', text: 'Vibrating string (wave) equation' },
+            { id: 'pde-5', text: 'Heat equation (1D & Fourier series)', msrit: 'CV31' },
+            { id: 'pde-6', text: 'Laplace equation' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p2-na', title: '6. Numerical Analysis & Computer Programming', isMaths: true,
+          items: [
+            { id: 'na-1', text: 'Roots: bisection, regula-falsi, secant, Newton-Raphson' },
+            { id: 'na-2', text: 'Linear systems: Gaussian elimination, Gauss-Jordan, Gauss-Seidel', msrit: '26MAV11' },
+            { id: 'na-3', text: "Interpolation: Lagrange, Newton's forward and backward" },
+            { id: 'na-4', text: "Numerical integration: trapezoidal, Simpson's 1/3 & 3/8, Gaussian quadrature" },
+            { id: 'na-5', text: "Numerical ODEs: Euler's method, Runge-Kutta method" },
+            { id: 'na-6', text: 'Elements of computer systems and memory' },
+            { id: 'na-7', text: 'Logic gates, truth tables, Boolean algebra, and normal forms' },
+            { id: 'na-8', text: 'Representation of signed/unsigned integers and floating-point reals' },
+            { id: 'na-9', text: 'Algorithms and flowcharts for numerical methods' }
+          ]
+        },
+        {
+          section: 'Section B',
+          id: 'p2-mfd', title: '7. Mechanics & Fluid Dynamics', isMaths: true,
+          items: [
+            { id: 'mfd-1', text: 'Generalized coordinates' },
+            { id: 'mfd-2', text: "D'Alembert's principle" },
+            { id: 'mfd-3', text: "Lagrange's equations and Hamilton's equations" },
+            { id: 'mfd-4', text: 'Moment of inertia and 2D motion of rigid bodies' },
+            { id: 'mfd-5', text: 'Equation of continuity and streamlines/path of a particle' },
+            { id: 'mfd-6', text: "Euler's equation of motion (inviscid flow)" },
+            { id: 'mfd-7', text: 'Potential flow, 2D and axisymmetric motion' },
+            { id: 'mfd-8', text: 'Sources, sinks, and vortex motion' },
+            { id: 'mfd-9', text: 'Navier-Stokes equation (viscous fluids)' }
+          ]
+        }
+      ],
+      gs: [
+        {
+          section: 'Essay',
+          id: 'essay', title: 'Paper-I: Essay (250 Marks)', isMaths: false, category: 'ec',
+          items: [
+            { id: 'es-1', text: 'Philosophical & Abstract Essay brainstorming + frameworks' },
+            { id: 'es-2', text: 'Socio-Economic & Governance Essay frameworks + anecdotes/quotes' },
+            { id: 'es-3', text: 'Full-length timed Essay practice (min 10 essays)' }
+          ]
+        },
+        {
+          section: 'General Studies',
+          id: 'gs1', title: 'GS Paper-I: Heritage, History, Society & Geography', isMaths: false, category: 'gs',
+          items: [
+            { id: 'gs1-1', text: 'Indian Art, Culture, Architecture & Literature' },
+            { id: 'gs1-2', text: 'Modern Indian History & Freedom Struggle (1757–1947)' },
+            { id: 'gs1-3', text: 'Post-Independence Consolidation & World History' },
+            { id: 'gs1-4', text: 'Indian Society, Diversity, Women, Urbanization & Globalization' },
+            { id: 'gs1-5', text: 'Physical Geography & Geophysical Phenomena' },
+            { id: 'gs1-6', text: 'World & Indian Economic Geography & Natural Resources' }
+          ]
+        },
+        {
+          section: 'General Studies',
+          id: 'gs2', title: 'GS Paper-II: Polity, Governance, Social Justice & IR', isMaths: false, category: 'gs',
+          items: [
+            { id: 'gs2-1', text: 'Indian Constitution: Evolution, Features, Amendments & Basic Structure' },
+            { id: 'gs2-2', text: 'Parliament, State Legislatures, Executive & Judiciary' },
+            { id: 'gs2-3', text: 'Federalism, Panchayati Raj & Constitutional/Statutory Bodies' },
+            { id: 'gs2-4', text: 'Governance, Transparency, E-Governance & Role of Civil Services' },
+            { id: 'gs2-5', text: 'Social Justice: Welfare Schemes, Health, Education & HR' },
+            { id: 'gs2-6', text: 'International Relations: Neighborhood, Groupings & Indian Diaspora' }
+          ]
+        },
+        {
+          section: 'General Studies',
+          id: 'gs3', title: 'GS Paper-III: Economy, Sci-Tech, Environment & Security', isMaths: false, category: 'gs',
+          items: [
+            { id: 'gs3-1', text: 'Indian Economy, Budgeting, Inclusive Growth & Liberalization' },
+            { id: 'gs3-2', text: 'Agriculture, MSP, PDS, Land Reforms & Infrastructure' },
+            { id: 'gs3-3', text: 'Science & Technology (Space, IT, AI, Biotech, Nanotech, IPR)' },
+            { id: 'gs3-4', text: 'Environment, Biodiversity, Conservation & Climate Change' },
+            { id: 'gs3-5', text: 'Disaster Management (NDMA framework)' },
+            { id: 'gs3-6', text: 'Internal Security: Extremism, Cyber Security & Border Management' }
+          ]
+        },
+        {
+          section: 'General Studies',
+          id: 'gs4', title: 'GS Paper-IV: Ethics, Integrity & Aptitude', isMaths: false, category: 'gs',
+          items: [
+            { id: 'gs4-1', text: 'Ethics & Human Interface, Foundational Values for Civil Service' },
+            { id: 'gs4-2', text: 'Attitude, Aptitude & Emotional Intelligence' },
+            { id: 'gs4-3', text: 'Moral Thinkers and Philosophers (Indian & World)' },
+            { id: 'gs4-4', text: 'Probity in Governance, RTI, Citizen Charters & Code of Conduct' },
+            { id: 'gs4-5', text: 'Ethics Case Studies practice (30+ case studies)' }
+          ]
+        }
+      ],
+      csat: [
+        {
+          section: 'Prelims Qualifying (33%)',
+          id: 'csat-sec', title: 'CSAT (GS Paper-II)', isMaths: false, category: 'ec',
+          items: [
+            { id: 'csat-1', text: 'Reading Comprehension (Inference, Assumption, Main Idea)' },
+            { id: 'csat-2', text: 'Logical Reasoning & Analytical Ability' },
+            { id: 'csat-3', text: 'Basic Numeracy (Number System, P&C, Probability, Percentages)' },
+            { id: 'csat-4', text: 'Data Interpretation (Tables, Charts, Graphs)' },
+            { id: 'csat-5', text: 'Timed Full-length CSAT Mocks (2018–2026 PYQs)' }
+          ]
+        }
+      ]
+    };
+
+    const SEM_KEYS = ['sem1', 'sem2', 'sem3', 'sem4', 'sem5', 'sem6', 'sem7', 'sem8'];
+
+    const DEFAULT_SEM1_SUBJECTS = [
+      { id: 'mav11', name: 'Mathematics', code: 'MAV11', credits: 4, c1: 29, c2: 30, ca: 20, c3: '', see: 47 },
+      { id: 'cyv12', name: 'Chemistry', code: 'CYV12', credits: 4, c1: 17, c2: 23, ca: 18, c3: '', see: 47 },
+      { id: 'plc14', name: 'C Programming', code: 'PLC14', credits: 4, c1: 19, c2: 12, ca: 20, c3: '', see: 47 },
+      { id: 'etc15', name: 'Intro to AI', code: 'ETC15', credits: 3, c1: 9, c2: 21, ca: 20, c3: '', see: 47 },
+      { id: 'esc134', name: 'ESC Mechanical', code: 'ESC134', credits: 3, c1: 26, c2: 18, ca: 20, c3: '', see: 47 },
+      { id: 'hscc16', name: 'Comm Skills', code: 'HSCC16', credits: 1, c1: 26, c2: 20, ca: 20, c3: '', see: 47 },
+      { id: 'aec17', name: 'IDT', code: 'AEC17', credits: 1, c1: 29, c2: 29, ca: 20, c3: '', see: 47 },
+      { id: 'hscc18', name: 'Constitution', code: 'HSCC18', credits: 0, c1: 22, c2: 27, ca: 20, c3: '', see: 47 }
+    ];
+
+    function createDefaultSemesters() {
+      return {
+        sem1: JSON.parse(JSON.stringify(DEFAULT_SEM1_SUBJECTS)),
+        sem2: [], sem3: [], sem4: [], sem5: [], sem6: [], sem7: [], sem8: []
+      };
+    }
+
+    const DEFAULT_TARGETS = {
+      sgpa: 9.5,
+      cgpa: 9.5,
+      maths: 380,
+      gs: 560,
+      prelimsDate: '2030-05-15'
+    };
+
+    const WEEKLY_CHECKLIST_ITEMS = [
+      { id: 'wk-1', text: 'Revise Error Log & tricky formulas from this week' },
+      { id: 'wk-2', text: 'Attempt 2 timed Maths Optional PYQs (strict exam conditions)' },
+      { id: 'wk-3', text: 'Update MSRIT Overlap Notes (26MAV11 / CV31 / CV41)' },
+      { id: 'wk-4', text: 'Clear any pending Daily 3-Slot Lock tasks' }
+    ];
+
+    const DEFAULT_ERROR_LOG = [
+      {
+        id: 'err-default-1',
+        topic: 'ODE',
+        title: "Clairaut's Equation — Singular Solution",
+        mistake: "Forgetting to check the p-discriminant / singular solution and leaving extraneous loci in the final answer.",
+        fix: "Always differentiate with respect to p (or c), eliminate p to get the candidate singular solution, and explicitly verify it satisfies the original ODE.",
+        date: new Date().toLocaleDateString('en-IN')
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE (localStorage — SAME KEY SO OLD DATA STAYS SAFE!)
+    // =========================================================================
+    const STORAGE_KEY = 'upsc_2030_command_center_v1';
+    const THEME_KEY = 'upsc_2030_theme';
+    const AI_KEY_STORAGE = 'upsc_2030_gemini_api_key';
+    const AI_LANG_STORAGE = 'upsc_2030_ai_lang';
+
+    let state = {
+      items: {},
+      collapsed: {},
+      streak: 0,
+      lastStreakDate: '',
+      dailySlots: {
+        date: '',
+        s1Text: '', s1Done: false,
+        s2Text: '', s2Done: false,
+        s3Text: '', s3Done: false
+      },
+      targets: { ...DEFAULT_TARGETS },
+      sgpaMode: 'avg3',
+      activeSem: 'sem1',
+      semesters: createDefaultSemesters(),
+      errors: [...DEFAULT_ERROR_LOG],
+      weekly: {},
+      aiChat: [
+        { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily 3-Slot plan ke liye kuch bhi puchhein.' }
+      ]
+    };
+
+    let activeNav = 'dashboard';
+    let activeSubtab = 'p1';
+    let sylFilter = 'all';
+    let sylSearch = '';
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const mergedSemesters = createDefaultSemesters();
+          if (parsed.semesters && typeof parsed.semesters === 'object') {
+            SEM_KEYS.forEach(k => {
+              if (Array.isArray(parsed.semesters[k])) mergedSemesters[k] = parsed.semesters[k];
+            });
+          } else if (Array.isArray(parsed.sgpaSubjects) && parsed.sgpaSubjects.length) {
+            mergedSemesters.sem1 = parsed.sgpaSubjects;
+          }
+          state = {
+            ...state,
+            ...parsed,
+            dailySlots: { ...state.dailySlots, ...(parsed.dailySlots || {}) },
+            targets: { ...DEFAULT_TARGETS, ...(parsed.targets || {}) },
+            items: parsed.items || {},
+            collapsed: parsed.collapsed || {},
+            sgpaMode: parsed.sgpaMode || 'avg3',
+            activeSem: SEM_KEYS.includes(parsed.activeSem) ? parsed.activeSem : 'sem1',
+            semesters: mergedSemesters,
+            errors: Array.isArray(parsed.errors) ? parsed.errors : [...DEFAULT_ERROR_LOG],
+            weekly: parsed.weekly || {},
+            aiChat: Array.isArray(parsed.aiChat) && parsed.aiChat.length ? parsed.aiChat : state.aiChat
+          };
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      const today = getTodayKey();
+      if (state.dailySlots.date !== today) {
+        state.dailySlots.date = today;
+        state.dailySlots.s1Done = false;
+        state.dailySlots.s2Done = false;
+        state.dailySlots.s3Done = false;
+        saveState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    function getItemData(id) {
+      if (!state.items[id]) {
+        state.items[id] = { status: 'not-started', rev: 0, lastRev: '', pyq: false };
+      }
+      return state.items[id];
+    }
+
+    // =========================================================================
+    // 3. UTILITIES & DYNAMIC TARGETS SYNC
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      });
+    }
+
+    function updateCountdown() {
+      const pDateStr = state.targets?.prelimsDate || '2030-05-15';
+      const prelims = new Date(`${pDateStr}T09:00:00+05:30`);
+      const now = new Date();
+      const days = Math.max(0, Math.ceil((prelims - now) / (1000 * 60 * 60 * 24)));
+      document.getElementById('dash-days').textContent = days.toLocaleString('en-IN');
+      document.getElementById('header-countdown').textContent = `${days.toLocaleString('en-IN')} days to Prelims`;
+      document.getElementById('dash-today-date').textContent = `Today: ${now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+      const prettyDate = isNaN(prelims.getTime()) ? pDateStr : prelims.toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' });
+      const bannerEl = document.getElementById('dash-prelims-banner');
+      if (bannerEl) bannerEl.textContent = `Mission Target · Prelims ${prettyDate}`;
+      return days;
+    }
+
+    function renderTargetInputs() {
+      const t = state.targets || DEFAULT_TARGETS;
+      const sgpaEl = document.getElementById('tgt-sgpa');
+      if (!sgpaEl) return;
+      sgpaEl.value = t.sgpa;
+      document.getElementById('tgt-cgpa').value = t.cgpa;
+      document.getElementById('tgt-maths').value = t.maths;
+      document.getElementById('tgt-gs').value = t.gs;
+      document.getElementById('tgt-prelims-date').value = t.prelimsDate;
+      updateTargetLabels();
+    }
+
+    function updateTargetLabels() {
+      const t = state.targets || DEFAULT_TARGETS;
+      const days = updateCountdown();
+      const sgpa = Number(t.sgpa) || 0;
+      const cgpa = Number(t.cgpa) || 0;
+      const maths = Number(t.maths) || 0;
+      const gs = Number(t.gs) || 0;
+      const totalMains = maths + gs;
+
+      document.getElementById('msrit-target-summary').innerHTML =
+        `Active goal: <strong class="text-indigo-600 dark:text-indigo-400">${sgpa.toFixed(2)} SGPA</strong> · <strong class="text-emerald-600 dark:text-emerald-400">${cgpa.toFixed(2)} CGPA</strong>`;
+      document.getElementById('upsc-target-summary').innerHTML =
+        `Total Mains Target: <strong class="text-amber-600 dark:text-amber-400">${totalMains}/1750</strong> · <strong class="text-indigo-600 dark:text-indigo-400">${days} days left</strong>`;
+
+      document.getElementById('header-subtitle').textContent =
+        `Nikhilesh Kumar Singh · IAS 1st Pref · Maths ${maths}+ · MSRIT ${sgpa.toFixed(2)} SGPA`;
+      document.getElementById('card-maths-target-lbl').textContent = `Target: ${maths}/500`;
+      document.getElementById('card-gs-target-lbl').textContent = `Target: ${gs}/1250`;
+      document.getElementById('card-sgpa-target-lbl').textContent = `Target: ${cgpa.toFixed(2)}`;
+      document.getElementById('slot2-label').textContent = `Slot 2 (College) · MSRIT B.E. Civil / ${sgpa.toFixed(2)} SGPA`;
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION
+    // =========================================================================
+    function switchNav(nav) {
+      activeNav = nav;
+      ['dashboard', 'syllabus', 'sgpa', 'errors', 'review', 'ai'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== nav);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.nav === nav;
+        btn.className = isActive
+          ? 'nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-indigo-500 text-indigo-600 dark:text-indigo-400'
+          : 'nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+      });
+      if (nav === 'dashboard') renderDashboard();
+      if (nav === 'syllabus') renderSyllabus();
+      if (nav === 'sgpa') renderSGPA();
+      if (nav === 'errors') renderErrors();
+      if (nav === 'review') renderWeekly();
+      if (nav === 'ai') renderAIChat();
+    }
+
+    // =========================================================================
+    // 5. MSRIT SEM 1–8 SGPA & CGPA CALCULATOR ENGINE
+    // =========================================================================
+    function calcSubjectMetrics(sub, mode) {
+      const c1 = Number(sub.c1) || 0;
+      const c2 = Number(sub.c2) || 0;
+      const ca = Number(sub.ca) || 0;
+      const see = Number(sub.see) || 0;
+      const hasC3 = sub.c3 !== '' && sub.c3 !== null && sub.c3 !== undefined;
+      const c3 = hasC3 ? Number(sub.c3) : null;
+
+      let avg = 0;
+      if (mode === 'best2') {
+        const arr = hasC3 ? [c1, c2, c3] : [c1, c2];
+        arr.sort((a, b) => b - a);
+        avg = (arr[0] + (arr[1] !== undefined ? arr[1] : 0)) / 2;
+      } else {
+        avg = hasC3 ? (c1 + c2 + c3) / 3 : (c1 + c2) / 2;
+      }
+
+      const finalCie = avg + ca;
+      const total = finalCie + see;
+      let grade = 'F', gp = 0;
+      if (total >= 90) { grade = 'O'; gp = 10; }
+      else if (total >= 80) { grade = 'A+'; gp = 9; }
+      else if (total >= 70) { grade = 'A'; gp = 8; }
+      else if (total >= 60) { grade = 'B+'; gp = 7; }
+      else if (total >= 55) { grade = 'B'; gp = 6; }
+      else if (total >= 50) { grade = 'C'; gp = 5; }
+      else if (total >= 40) { grade = 'P'; gp = 4; }
+
+      const creditPts = (Number(sub.credits) || 0) * gp;
+      return { avg, finalCie, total, grade, gp, creditPts };
+    }
+
+    function computeSemesterSGPA(semKey) {
+      const list = state.semesters[semKey] || [];
+      let totalCr = 0, totalPts = 0;
+      list.forEach(s => {
+        const m = calcSubjectMetrics(s, state.sgpaMode);
+        totalCr += Number(s.credits) || 0;
+        totalPts += m.creditPts;
+      });
+      return { totalCr, totalPts, sgpa: totalCr > 0 ? totalPts / totalCr : 0 };
+    }
+
+    function computeCumulativeCGPA() {
+      let grandCr = 0, grandPts = 0;
+      SEM_KEYS.forEach(k => {
+        const { totalCr, totalPts } = computeSemesterSGPA(k);
+        grandCr += totalCr;
+        grandPts += totalPts;
+      });
+      return { grandCr, grandPts, cgpa: grandCr > 0 ? grandPts / grandCr : 0 };
+    }
+
+    function renderSGPA() {
+      const modeSelect = document.getElementById('sgpa-mode-select');
+      if (modeSelect) modeSelect.value = state.sgpaMode;
+
+      const switcher = document.getElementById('sem-switcher');
+      switcher.innerHTML = SEM_KEYS.map((k, idx) => {
+        const num = idx + 1;
+        const isActive = state.activeSem === k;
+        const hasData = (state.semesters[k] || []).length > 0;
+        const { sgpa } = computeSemesterSGPA(k);
+        return `
+          <button type="button" data-sem-key="${k}" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${
+            isActive
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+            <span>Sem ${num}</span>
+            ${hasData ? `<span class="text-[10px] opacity-80">${sgpa.toFixed(1)}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      switcher.querySelectorAll('[data-sem-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSem = btn.dataset.semKey;
+          saveState();
+          renderSGPA();
+        });
+      });
+
+      const semNum = SEM_KEYS.indexOf(state.activeSem) + 1;
+      document.getElementById('sgpa-sem-label').textContent = `Sem ${semNum} SGPA`;
+      document.getElementById('add-sub-sem-title').textContent = `Sem ${semNum}`;
+
+      const { totalCr, totalPts, sgpa } = computeSemesterSGPA(state.activeSem);
+      const { grandCr, cgpa } = computeCumulativeCGPA();
+
+      document.getElementById('sgpa-live-score').textContent = sgpa.toFixed(2);
+      document.getElementById('cgpa-live-score').textContent = cgpa.toFixed(2);
+      document.getElementById('sgpa-credits-summary').textContent = `Sem ${semNum} Credits: ${totalCr} | Pts: ${totalPts} / ${totalCr * 10} · Total Graded Cr: ${grandCr}`;
+
+      const tgtSgpa = Number(state.targets?.sgpa) || 0;
+      const tgtCgpa = Number(state.targets?.cgpa) || 0;
+      const sgpaDiff = sgpa - tgtSgpa;
+      const cgpaDiff = cgpa - tgtCgpa;
+      const gapEl = document.getElementById('sgpa-target-gap');
+      if (gapEl) {
+        gapEl.textContent = `Target Gap — Sem ${semNum}: ${sgpaDiff >= 0 ? '+' : ''}${sgpaDiff.toFixed(2)} (vs ${tgtSgpa.toFixed(2)}) · Overall: ${cgpaDiff >= 0 ? '+' : ''}${cgpaDiff.toFixed(2)} (vs ${tgtCgpa.toFixed(2)})`;
+        gapEl.className = `text-xs font-semibold mt-1 ${(sgpaDiff >= 0 && cgpaDiff >= 0) ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
+      }
+
+      const subjects = state.semesters[state.activeSem] || [];
+      const tbody = document.getElementById('sgpa-table-body');
+
+      if (subjects.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="13" class="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+              No subjects added for <strong>Sem ${semNum}</strong> yet. Click <strong>+ Add Subject</strong> above to start tracking Sem ${semNum}.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const gradeBadge = (g) => {
+        if (g === 'O') return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+        if (g === 'A+') return 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300';
+        if (g === 'A') return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+        return 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300';
+      };
+
+      tbody.innerHTML = subjects.map((sub, idx) => {
+        const m = calcSubjectMetrics(sub, state.sgpaMode);
+        return `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition">
+            <td class="px-4 py-2.5">
+              <p class="font-semibold text-slate-900 dark:text-white">${sub.name}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${sub.code || '—'}</p>
+            </td>
+            <td class="px-3 py-2.5 text-center font-semibold text-slate-600 dark:text-slate-400">${sub.credits}</td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="30" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="c1" value="${sub.c1}"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="30" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="c2" value="${sub.c2}"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="20" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="ca" value="${sub.ca}"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="30" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="c3" value="${sub.c3}" placeholder="—"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-700 dark:text-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-1.5 py-2 text-center">
+              <input type="number" min="0" max="50" step="0.5" data-sgpa-idx="${idx}" data-sgpa-field="see" value="${sub.see}"
+                class="w-14 px-1.5 py-1 text-center rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-700 dark:text-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </td>
+            <td class="px-3 py-2.5 text-center tabular-nums font-medium">${m.avg.toFixed(1)}</td>
+            <td class="px-3 py-2.5 text-center tabular-nums font-medium">${m.finalCie.toFixed(1)}</td>
+            <td class="px-3 py-2.5 text-center tabular-nums font-bold">${m.total.toFixed(1)}</td>
+            <td class="px-3 py-2.5 text-center">
+              <span class="inline-flex px-2 py-0.5 rounded-md text-xs font-bold ${gradeBadge(m.grade)}">${m.grade}</span>
+            </td>
+            <td class="px-3 py-2.5 text-center tabular-nums font-bold text-slate-700 dark:text-slate-200">${m.creditPts}</td>
+            <td class="px-2 py-2.5 text-center">
+              <button type="button" data-del-sub="${idx}" title="Delete Subject" class="text-slate-400 hover:text-rose-500 text-xs font-bold px-1.5 py-1 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('input[data-sgpa-idx]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.sgpaIdx);
+          const f = e.target.dataset.sgpaField;
+          state.semesters[state.activeSem][i][f] = e.target.value;
+          saveState();
+          renderSGPA();
+          renderDashboard();
+        });
+      });
+
+      tbody.querySelectorAll('[data-del-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.delSub);
+          state.semesters[state.activeSem].splice(i, 1);
+          saveState();
+          renderSGPA();
+          renderDashboard();
+          showToast('Subject removed.');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. MODULE 1: DASHBOARD & DAILY 3-SLOT LOCK
+    // =========================================================================
+    function renderDashboard() {
+      let mathsTotal = 0, mathsDone = 0;
+      let gsTotal = 0, gsDone = 0;
+
+      ['p1', 'p2'].forEach(k => SYLLABUS[k].forEach(t => t.items.forEach(i => {
+        mathsTotal++;
+        if (getItemData(i.id).status === 'mastered') mathsDone++;
+      })));
+
+      SYLLABUS.gs.forEach(t => t.items.forEach(i => {
+        if (t.category !== 'ec') {
+          gsTotal++;
+          if (getItemData(i.id).status === 'mastered') gsDone++;
+        }
+      }));
+
+      const mPct = mathsTotal ? Math.round((mathsDone / mathsTotal) * 100) : 0;
+      const gPct = gsTotal ? Math.round((gsDone / gsTotal) * 100) : 0;
+
+      document.getElementById('card-maths-pct').textContent = `${mPct}%`;
+      document.getElementById('card-maths-count').textContent = `${mathsDone}/${mathsTotal}`;
+      document.getElementById('card-maths-bar').style.width = `${mPct}%`;
+
+      document.getElementById('card-gs-pct').textContent = `${gPct}%`;
+      document.getElementById('card-gs-count').textContent = `${gsDone}/${gsTotal}`;
+      document.getElementById('card-gs-bar').style.width = `${gPct}%`;
+
+      const { cgpa } = computeCumulativeCGPA();
+      document.getElementById('card-sgpa-val').textContent = cgpa.toFixed(2);
+      document.getElementById('card-sgpa-mode').textContent = state.sgpaMode === 'best2' ? 'Best 2 of 3' : '3-Test Average';
+
+      document.getElementById('card-streak').textContent = state.streak;
+      const today = getTodayKey();
+      const completedToday = state.lastStreakDate === today;
+      document.getElementById('card-last-streak').textContent = completedToday
+        ? `Logged today (${today})`
+        : state.lastStreakDate ? `Last: ${state.lastStreakDate}` : 'Not logged today';
+
+      document.getElementById('slot1-text').value = state.dailySlots.s1Text;
+      document.getElementById('slot1-check').checked = state.dailySlots.s1Done;
+      document.getElementById('slot2-text').value = state.dailySlots.s2Text;
+      document.getElementById('slot2-check').checked = state.dailySlots.s2Done;
+      document.getElementById('slot3-text').value = state.dailySlots.s3Text;
+      document.getElementById('slot3-check').checked = state.dailySlots.s3Done;
+
+      const doneCount = [state.dailySlots.s1Done, state.dailySlots.s2Done, state.dailySlots.s3Done].filter(Boolean).length;
+      const badge = document.getElementById('slot-status-badge');
+      badge.textContent = `${doneCount} / 3 Done Today`;
+      badge.className = doneCount === 3
+        ? 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+        : 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+
+      const completeBtn = document.getElementById('complete-day-btn');
+      completeBtn.disabled = completedToday;
+      completeBtn.textContent = completedToday ? '✓ Today Already Logged' : 'Complete Today & +1 Streak 🔥';
+      document.getElementById('streak-feedback').textContent = completedToday
+        ? `Awesome discipline, Nikhilesh! Streak locked for ${today}.`
+        : "Finish your slots and lock in today's streak!";
+
+      updateTargetLabels();
+    }
+
+    // =========================================================================
+    // 7. MODULE 2: MASTER SYLLABUS TRACKER
+    // =========================================================================
+    const STATUS_ORDER = ['not-started', 'in-progress', 'revision', 'mastered'];
+    function getStatusBadge(status) {
+      const map = {
+        'not-started': { label: 'Not Started', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border-slate-200 dark:border-slate-700' },
+        'in-progress': { label: 'In Progress', cls: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border-sky-200 dark:border-sky-800/60' },
+        'revision': { label: 'Revision', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-200 dark:border-amber-800/60' },
+        'mastered': { label: 'Mastered', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60' }
+      };
+      const s = map[status] || map['not-started'];
+      return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${s.cls}">${s.label}</span>`;
+    }
+
+    function renderSyllabus() {
+      const list = document.getElementById('syllabus-list');
+      const topics = SYLLABUS[activeSubtab] || [];
+      const q = sylSearch.trim().toLowerCase();
+      let html = '';
+
+      topics.forEach(topic => {
+        const filtered = topic.items.filter(item => {
+          const d = getItemData(item.id);
+          if (q && !item.text.toLowerCase().includes(q) && !(item.msrit && item.msrit.toLowerCase().includes(q))) return false;
+          if (sylFilter === 'msrit') return Boolean(item.msrit);
+          if (sylFilter !== 'all') return d.status === sylFilter;
+          return true;
+        });
+
+        if (filtered.length === 0) return;
+
+        const doneCount = topic.items.filter(i => getItemData(i.id).status === 'mastered').length;
+        const pct = Math.round((doneCount / topic.items.length) * 100);
+        const isCollapsed = Boolean(state.collapsed[topic.id]) && !q;
+
+        const rows = filtered.map(item => {
+          const d = getItemData(item.id);
+          const msritTag = item.msrit
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">${item.msrit}</span>`
+            : '';
+
+          const revWidget = `
+            <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-900/80 overflow-hidden shadow-sm">
+              <button type="button" data-rev-dec="${item.id}" title="Decrease Revision" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">−</button>
+              <span class="px-2 py-1 text-[11px] font-semibold tabular-nums text-sky-700 dark:text-sky-400 border-x border-slate-200 dark:border-slate-700/80">Rev: ${d.rev || 0}</span>
+              <button type="button" data-rev-inc="${item.id}" title="Increase Revision" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-emerald-600 dark:text-emerald-400 transition">+</button>
+              <button type="button" data-rev-reset="${item.id}" title="Reset Revision to 0" class="px-2 py-1 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500 dark:text-rose-400 border-l border-slate-200 dark:border-slate-700/80 transition">↺</button>
+            </div>
+          `;
+
+          const pyqControl = topic.isMaths
+            ? `
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 cursor-pointer select-none px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <input type="checkbox" data-pyq-id="${item.id}" ${d.pyq ? 'checked' : ''} class="h-3.5 w-3.5 rounded text-emerald-500 focus:ring-emerald-500" />
+                PYQ
+              </label>
+            `
+            : '';
+
+          return `
+            <div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800/80 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <input type="checkbox" data-check-id="${item.id}" ${d.status === 'mastered' ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0" />
+                <div class="min-w-0">
+                  <p class="text-sm leading-snug ${d.status === 'mastered' ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200'}">${item.text}</p>
+                  ${d.rev > 0 && d.lastRev ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Last revised: ${d.lastRev}</p>` : ''}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pl-6 lg:pl-0 shrink-0">
+                ${msritTag}
+                ${revWidget}
+                ${pyqControl}
+                <button type="button" data-cycle-id="${item.id}" class="hover:opacity-85 transition" title="Click to cycle status">
+                  ${getStatusBadge(d.status)}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden ${isCollapsed ? 'collapsed' : ''}">
+            <button type="button" data-toggle-topic="${topic.id}" class="w-full px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
+              <div class="flex items-center gap-2.5">
+                <svg class="chevron w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${topic.section}</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${topic.title}</h3>
+              </div>
+              <div class="flex items-center gap-3 pl-6 sm:pl-0">
+                <div class="w-24 bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                  <div class="progress-fill h-2 rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-indigo-500'}" style="width:${pct}%"></div>
+                </div>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 w-16 text-right">${doneCount}/${topic.items.length} (${pct}%)</span>
+              </div>
+            </button>
+            <div class="topic-body">${rows}</div>
+          </div>
+        `;
+      });
+
+      list.innerHTML = html || `
+        <div class="text-center py-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm text-slate-500 dark:text-slate-400">
+          No sub-topics match your current search or filter.
+        </div>
+      `;
+
+      list.querySelectorAll('[data-toggle-topic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleTopic;
+          state.collapsed[id] = !state.collapsed[id];
+          saveState();
+          renderSyllabus();
+        });
+      });
+
+      list.querySelectorAll('[data-cycle-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = getItemData(btn.dataset.cycleId);
+          const idx = STATUS_ORDER.indexOf(d.status);
+          d.status = STATUS_ORDER[(idx + 1) % STATUS_ORDER.length];
+          saveState();
+          renderSyllabus();
+          renderDashboard();
+        });
+      });
+
+      list.querySelectorAll('[data-check-id]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const d = getItemData(cb.dataset.checkId);
+          d.status = e.target.checked ? 'mastered' : 'not-started';
+          saveState();
+          renderSyllabus();
+          renderDashboard();
+        });
+      });
+
+      list.querySelectorAll('[data-rev-dec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = getItemData(btn.dataset.revDec);
+          const next = Math.max(0, (d.rev || 0) - 1);
+          d.rev = next;
+          if (next === 0) d.lastRev = '';
+          saveState();
+          renderSyllabus();
+        });
+      });
+
+      list.querySelectorAll('[data-rev-inc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = getItemData(btn.dataset.revInc);
+          d.rev = (d.rev || 0) + 1;
+          d.lastRev = new Date().toLocaleDateString('en-GB');
+          saveState();
+          renderSyllabus();
+          showToast(`Revision #${d.rev} logged!`);
+        });
+      });
+
+      list.querySelectorAll('[data-rev-reset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = getItemData(btn.dataset.revReset);
+          d.rev = 0;
+          d.lastRev = '';
+          saveState();
+          renderSyllabus();
+          showToast('Revision count reset to 0.');
+        });
+      });
+
+      list.querySelectorAll('[data-pyq-id]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const d = getItemData(cb.dataset.pyqId);
+          d.pyq = e.target.checked;
+          saveState();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8. MODULE 3: ERROR LOG & FORMULA BOX
+    // =========================================================================
+    function renderErrors() {
+      const container = document.getElementById('error-list');
+      const q = document.getElementById('err-search').value.trim().toLowerCase();
+      const topicFilter = document.getElementById('err-filter-topic').value;
+
+      const list = state.errors.filter(e => {
+        if (topicFilter !== 'all' && e.topic !== topicFilter) return false;
+        if (q && !`${e.topic} ${e.title} ${e.mistake} ${e.fix}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm text-slate-500 dark:text-slate-400">No error entries found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(e => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">${e.topic}</span>
+                <span class="text-[10px] text-slate-400">${e.date || ''}</span>
+              </div>
+              <button data-del-err="${e.id}" class="text-slate-400 hover:text-rose-500 transition text-xs font-semibold">Delete</button>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-2">${e.title}</h4>
+            <div class="mt-2.5 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/40">
+              <p class="text-[10px] font-bold uppercase text-rose-600 dark:text-rose-400">Trap / Mistake</p>
+              <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">${e.mistake}</p>
+            </div>
+            <div class="mt-2 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/40">
+              <p class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Correct Rule / Fix</p>
+              <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">${e.fix}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-del-err]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.errors = state.errors.filter(item => item.id !== btn.dataset.delErr);
+          saveState();
+          renderErrors();
+          showToast('Error entry deleted.');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. MODULE 4: WEEKLY REVIEW & BACKUP
+    // =========================================================================
+    function renderWeekly() {
+      const container = document.getElementById('weekly-list');
+      container.innerHTML = WEEKLY_CHECKLIST_ITEMS.map(item => `
+        <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/50 transition">
+          <input type="checkbox" data-wk-id="${item.id}" ${state.weekly[item.id] ? 'checked' : ''} class="h-4 w-4 rounded text-emerald-500 focus:ring-emerald-500" />
+          <span class="text-sm font-medium ${state.weekly[item.id] ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}">${item.text}</span>
+        </label>
+      `).join('');
+
+      container.querySelectorAll('[data-wk-id]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          state.weekly[cb.dataset.wkId] = e.target.checked;
+          saveState();
+          renderWeekly();
+        });
+      });
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `upsc-2030-backup-${getTodayKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded!');
+    }
+
+    function copySummaryText() {
+      const { cgpa } = computeCumulativeCGPA();
+      const t = state.targets || DEFAULT_TARGETS;
+      const lines = [
+        'UPSC CSE 2030 Command Center — Progress Report',
+        `Candidate: Nikhilesh Kumar Singh | IAS 1st Pref | Maths ${t.maths}+ | GS+Essay ${t.gs}+ | Target CGPA ${Number(t.cgpa).toFixed(2)}`,
+        `Date: ${new Date().toLocaleDateString('en-IN')} | Streak: ${state.streak} days | Overall CGPA (${state.sgpaMode}): ${cgpa.toFixed(2)}`,
+        '------------------------------------------------------------'
+      ];
+      ['p1', 'p2', 'gs', 'csat'].forEach(key => {
+        lines.push(`\n[${key.toUpperCase()}]`);
+        SYLLABUS[key].forEach(topic => {
+          const done = topic.items.filter(i => getItemData(i.id).status === 'mastered').length;
+          const pct = Math.round((done / topic.items.length) * 100);
+          lines.push(`  • ${topic.title}: ${done}/${topic.items.length} (${pct}%)`);
+        });
+      });
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Summary copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy summary.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 10. MODULE 5: AI MENTOR (GEMINI API)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatMarkdown(rawText) {
+      if (!rawText) return '';
+      let text = escapeHtml(rawText);
+      const codeBlocks = [];
+      text = text.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(
+          `<pre class="my-2 p-3 rounded-xl bg-slate-950 text-slate-100 border border-slate-800 overflow-x-auto text-xs font-mono leading-relaxed"><code>${code.trim()}</code></pre>`
+        );
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      const lines = text.split('\n');
+      const out = [];
+      let inList = false;
+
+      const formatInline = (line) => line
+        .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[11px]">$1</code>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900 dark:text-white">$1</strong>')
+        .replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, '<em class="italic">$1</em>');
+
+      const closeList = () => {
+        if (inList) { out.push('</ul>'); inList = false; }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+        if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) { closeList(); out.push(trimmed); continue; }
+        if (!trimmed) { closeList(); out.push('<div class="h-1.5"></div>'); continue; }
+        const h3 = trimmed.match(/^###\s+(.+)$/);
+        if (h3) { closeList(); out.push(`<div class="font-bold text-sm text-indigo-700 dark:text-indigo-300 mt-2.5 mb-1">${formatInline(h3[1])}</div>`); continue; }
+        const h2 = trimmed.match(/^##\s+(.+)$/);
+        if (h2) { closeList(); out.push(`<div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white mt-3 mb-1">${formatInline(h2[1])}</div>`); continue; }
+        const h1 = trimmed.match(/^#\s+(.+)$/);
+        if (h1) { closeList(); out.push(`<div class="font-extrabold text-base text-slate-900 dark:text-white mt-3 mb-1.5 border-b border-slate-200 dark:border-slate-800 pb-1">${formatInline(h1[1])}</div>`); continue; }
+        const bullet = trimmed.match(/^[\*\-]\s+(.+)$/);
+        if (bullet) {
+          if (!inList) { out.push('<ul class="list-disc pl-5 space-y-1 my-1">'); inList = true; }
+          out.push(`<li>${formatInline(bullet[1])}</li>`);
+          continue;
+        }
+        closeList();
+        out.push(`<div>${formatInline(trimmed)}</div>`);
+      }
+      closeList();
+      let html = out.join('');
+      codeBlocks.forEach((block, idx) => { html = html.replace(`@@CODEBLOCK_${idx}@@`, block); });
+      return html;
+    }
+
+    function renderAIChat() {
+      const box = document.getElementById('ai-chat-box');
+      if (!box) return;
+      box.innerHTML = state.aiChat.map(m => {
+        const isUser = m.role === 'user';
+        const contentHtml = isUser ? escapeHtml(m.text) : formatMarkdown(m.text);
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-sm ${
+              isUser
+                ? 'bg-indigo-600 text-white rounded-br-sm whitespace-pre-wrap'
+                : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-bl-sm space-y-0.5'
+            }">${contentHtml}</div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getTrackerContextSummary() {
+      let mathsDone = 0, mathsTotal = 0;
+      ['p1', 'p2'].forEach(k => SYLLABUS[k].forEach(t => t.items.forEach(i => {
+        mathsTotal++;
+        if (getItemData(i.id).status === 'mastered') mathsDone++;
+      })));
+      const { cgpa } = computeCumulativeCGPA();
+      const t = state.targets || DEFAULT_TARGETS;
+      return `User: Nikhilesh Kumar Singh (MSRIT B.E. Civil Engineering, target ${t.sgpa} SGPA / ${t.cgpa} CGPA, current cumulative CGPA: ${cgpa.toFixed(2)}, UPSC CSE Prelims ${t.prelimsDate}, IAS 1st Pref, Maths Optional ${t.maths}+/500, GS+Essay ${t.gs}+/1250). Maths Optional Progress: ${mathsDone}/${mathsTotal} mastered. Current Streak: ${state.streak} days.`;
+    }
+
+    async function sendAIMessage(promptText) {
+      const text = promptText.trim();
+      if (!text) return;
+
+      const sendBtn = document.getElementById('ai-send-btn');
+      const input = document.getElementById('ai-input');
+      state.aiChat.push({ role: 'user', text });
+      saveState();
+      renderAIChat();
+      input.value = '';
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+
+      const apiKey = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const selectedLang = localStorage.getItem(AI_LANG_STORAGE) || 'english';
+      const langInstruction = selectedLang === 'hindi'
+        ? 'Strictly reply in clear, simple Hindi (Devanagari script), keeping mathematical formulas and technical terms standard.'
+        : selectedLang === 'hinglish'
+          ? 'Strictly reply in simple Hinglish (Hindi written in English/Roman alphabet).'
+          : 'Strictly reply in clear, concise English only.';
+
+      const payload = {
+        contents: state.aiChat.slice(-10).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        })),
+        systemInstruction: {
+          parts: [{
+            text: `You are a concise, practical UPSC CSE 2030 Mentor and Mathematics Optional tutor. ${langInstruction} ${getTrackerContextSummary()} Give clear, step-by-step, exam-focused answers.`
+          }]
+        }
+      };
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          state.aiChat.push({ role: 'model', text: reply });
+        } else {
+          const errMsg = data?.error?.message || 'No response received. On GitHub Pages, make sure your Gemini API key is saved via the 🔑 API Key button.';
+          state.aiChat.push({ role: 'model', text: `⚠️ ${errMsg}` });
+        }
+      } catch (err) {
+        state.aiChat.push({ role: 'model', text: '⚠️ Network/API error. Please check your internet connection and API key.' });
+      }
+
+      saveState();
+      renderAIChat();
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send';
+    }
+
+    // =========================================================================
+    // 11. EVENT BINDINGS & INIT
+    // =========================================================================
+    function initEvents() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchNav(btn.dataset.nav));
+      });
+      document.querySelectorAll('.jump-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchNav(btn.dataset.jump));
+      });
+
+      // Dynamic Custom Targets Listeners
+      ['tgt-sgpa', 'tgt-cgpa', 'tgt-maths', 'tgt-gs', 'tgt-prelims-date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          state.targets = {
+            sgpa: parseFloat(document.getElementById('tgt-sgpa').value) || 0,
+            cgpa: parseFloat(document.getElementById('tgt-cgpa').value) || 0,
+            maths: parseInt(document.getElementById('tgt-maths').value, 10) || 0,
+            gs: parseInt(document.getElementById('tgt-gs').value, 10) || 0,
+            prelimsDate: document.getElementById('tgt-prelims-date').value || '2030-05-15'
+          };
+          saveState();
+          updateTargetLabels();
+          const st = document.getElementById('target-save-status');
+          if (st) {
+            st.textContent = 'Saved ✓';
+            st.classList.remove('opacity-40');
+            setTimeout(() => st.classList.add('opacity-40'), 1000);
+          }
+          if (activeNav === 'sgpa') renderSGPA();
+        });
+      });
+
+      document.getElementById('sgpa-mode-select').addEventListener('change', (e) => {
+        state.sgpaMode = e.target.value;
+        saveState();
+        renderSGPA();
+        renderDashboard();
+      });
+
+      document.getElementById('toggle-add-sub-btn').addEventListener('click', () => {
+        document.getElementById('add-sub-form').classList.toggle('hidden');
+      });
+
+      document.getElementById('cancel-add-sub-btn').addEventListener('click', () => {
+        document.getElementById('add-sub-form').classList.add('hidden');
+      });
+
+      document.getElementById('add-sub-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-sub-name').value.trim();
+        const code = document.getElementById('new-sub-code').value.trim();
+        const credits = Number(document.getElementById('new-sub-cr').value) || 0;
+        const c1 = Number(document.getElementById('new-sub-c1').value) || 0;
+        const c2 = Number(document.getElementById('new-sub-c2').value) || 0;
+        const ca = Number(document.getElementById('new-sub-ca').value) || 0;
+
+        if (!state.semesters[state.activeSem]) state.semesters[state.activeSem] = [];
+        state.semesters[state.activeSem].push({
+          id: `sub-${Date.now()}`,
+          name, code, credits, c1, c2, ca, c3: '', see: 47
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('new-sub-cr').value = 3;
+        document.getElementById('new-sub-ca').value = 20;
+        document.getElementById('add-sub-form').classList.add('hidden');
+        renderSGPA();
+        renderDashboard();
+        showToast(`${name} added!`);
+      });
+
+      document.getElementById('sgpa-fill-47').addEventListener('click', () => {
+        (state.semesters[state.activeSem] || []).forEach(s => { s.see = 47; });
+        saveState();
+        renderSGPA();
+        renderDashboard();
+        showToast('Current semester SEE set to 47/50');
+      });
+
+      document.getElementById('sgpa-fill-49').addEventListener('click', () => {
+        (state.semesters[state.activeSem] || []).forEach(s => { s.see = 49; });
+        saveState();
+        renderSGPA();
+        renderDashboard();
+        showToast('Current semester SEE set to 49/50');
+      });
+
+      ['1', '2', '3'].forEach(n => {
+        document.getElementById(`slot${n}-text`).addEventListener('input', (e) => {
+          state.dailySlots[`s${n}Text`] = e.target.value;
+          saveState();
+        });
+        document.getElementById(`slot${n}-check`).addEventListener('change', (e) => {
+          state.dailySlots[`s${n}Done`] = e.target.checked;
+          saveState();
+          renderDashboard();
+        });
+      });
+
+      document.getElementById('complete-day-btn').addEventListener('click', () => {
+        const today = getTodayKey();
+        if (state.lastStreakDate === today) return;
+        state.streak += 1;
+        state.lastStreakDate = today;
+        saveState();
+        renderDashboard();
+        showToast(`Streak increased to ${state.streak} days!`);
+      });
+
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSubtab = btn.dataset.subtab;
+          document.querySelectorAll('.subtab-btn').forEach(b => {
+            b.className = b === btn
+              ? 'subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm'
+              : 'subtab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+          });
+          renderSyllabus();
+        });
+      });
+
+      document.getElementById('syl-search').addEventListener('input', (e) => {
+        sylSearch = e.target.value;
+        renderSyllabus();
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sylFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = b.dataset.filter === 'msrit'
+              ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60'
+              : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+          });
+          btn.className = sylFilter === 'msrit'
+            ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-white'
+            : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white';
+          renderSyllabus();
+        });
+      });
+
+      document.getElementById('error-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.errors.unshift({
+          id: `err-${Date.now()}`,
+          topic: document.getElementById('err-topic').value,
+          title: document.getElementById('err-title').value.trim(),
+          mistake: document.getElementById('err-mistake').value.trim(),
+          fix: document.getElementById('err-fix').value.trim(),
+          date: new Date().toLocaleDateString('en-IN')
+        });
+        saveState();
+        e.target.reset();
+        renderErrors();
+        showToast('Error entry saved!');
+      });
+
+      document.getElementById('err-search').addEventListener('input', renderErrors);
+      document.getElementById('err-filter-topic').addEventListener('change', renderErrors);
+
+      document.getElementById('reset-weekly-btn').addEventListener('click', () => {
+        state.weekly = {};
+        saveState();
+        renderWeekly();
+        showToast('Weekly checklist cleared.');
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', exportJSON);
+      document.getElementById('copy-summary-btn').addEventListener('click', copySummaryText);
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            const mergedSemesters = createDefaultSemesters();
+            if (parsed.semesters && typeof parsed.semesters === 'object') {
+              SEM_KEYS.forEach(k => {
+                if (Array.isArray(parsed.semesters[k])) mergedSemesters[k] = parsed.semesters[k];
+              });
+            }
+            state = {
+              ...state,
+              ...parsed,
+              dailySlots: { ...state.dailySlots, ...(parsed.dailySlots || {}) },
+              targets: { ...DEFAULT_TARGETS, ...(parsed.targets || {}) },
+              items: parsed.items || {},
+              collapsed: parsed.collapsed || {},
+              sgpaMode: parsed.sgpaMode || 'avg3',
+              activeSem: SEM_KEYS.includes(parsed.activeSem) ? parsed.activeSem : 'sem1',
+              semesters: mergedSemesters,
+              errors: Array.isArray(parsed.errors) ? parsed.errors : [...DEFAULT_ERROR_LOG],
+              weekly: parsed.weekly || {}
+            };
+            saveState();
+            renderTargetInputs();
+            renderDashboard();
+            renderSyllabus();
+            renderSGPA();
+            renderErrors();
+            renderWeekly();
+            showToast('Backup imported successfully!');
+          } catch (err) {
+            showToast('Invalid JSON backup file.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      const revModal = document.getElementById('reset-revs-modal');
+      document.getElementById('open-reset-revs-btn').addEventListener('click', () => {
+        revModal.classList.remove('hidden');
+        revModal.classList.add('flex');
+      });
+      document.getElementById('cancel-reset-revs-btn').addEventListener('click', () => {
+        revModal.classList.add('hidden');
+        revModal.classList.remove('flex');
+      });
+      document.getElementById('confirm-reset-revs-btn').addEventListener('click', () => {
+        Object.keys(state.items).forEach(id => {
+          state.items[id].rev = 0;
+          state.items[id].lastRev = '';
+        });
+        saveState();
+        revModal.classList.add('hidden');
+        revModal.classList.remove('flex');
+        renderSyllabus();
+        showToast('All revision counts reset to 0.');
+      });
+
+      const modal = document.getElementById('reset-modal');
+      document.getElementById('open-reset-btn').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          items: {}, collapsed: {}, streak: 0, lastStreakDate: '',
+          dailySlots: { date: getTodayKey(), s1Text: '', s1Done: false, s2Text: '', s2Done: false, s3Text: '', s3Done: false },
+          targets: { ...DEFAULT_TARGETS },
+          sgpaMode: 'avg3',
+          activeSem: 'sem1',
+          semesters: createDefaultSemesters(),
+          errors: [...DEFAULT_ERROR_LOG], weekly: {},
+          aiChat: [
+            { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily 3-Slot plan ke liye kuch bhi puchhein.' }
+          ]
+        };
+        saveState();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        renderTargetInputs();
+        renderDashboard();
+        renderSyllabus();
+        renderSGPA();
+        renderErrors();
+        renderWeekly();
+        renderAIChat();
+        showToast('All data reset.');
+      });
+
+      const aiLangSelect = document.getElementById('ai-lang-select');
+      aiLangSelect.value = localStorage.getItem(AI_LANG_STORAGE) || 'english';
+      aiLangSelect.addEventListener('change', (e) => {
+        localStorage.setItem(AI_LANG_STORAGE, e.target.value);
+        showToast(`AI language set to ${e.target.options[e.target.selectedIndex].text.replace('🌐 ', '')}`);
+      });
+
+      document.getElementById('ai-key-toggle-btn').addEventListener('click', () => {
+        const panel = document.getElementById('ai-key-panel');
+        panel.classList.toggle('hidden');
+        document.getElementById('ai-api-key-input').value = localStorage.getItem(AI_KEY_STORAGE) || '';
+      });
+
+      document.getElementById('ai-save-key-btn').addEventListener('click', () => {
+        const key = document.getElementById('ai-api-key-input').value.trim();
+        localStorage.setItem(AI_KEY_STORAGE, key);
+        document.getElementById('ai-key-panel').classList.add('hidden');
+        showToast(key ? 'API key saved locally!' : 'API key cleared.');
+      });
+
+      document.getElementById('ai-clear-btn').addEventListener('click', () => {
+        state.aiChat = [
+          { role: 'model', text: 'Chat cleared! Kuch naya puchhein — Maths Optional doubt, PYQ, ya Daily 3-Slot plan.' }
+        ];
+        saveState();
+        renderAIChat();
+      });
+
+      document.getElementById('ai-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendAIMessage(document.getElementById('ai-input').value);
+      });
+
+      document.querySelectorAll('.ai-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sendAIMessage(btn.dataset.aiPrompt);
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadState();
+      renderTargetInputs();
+      initEvents();
+      switchNav('dashboard');
+    });
+  </script>
+</body>
+</html>
