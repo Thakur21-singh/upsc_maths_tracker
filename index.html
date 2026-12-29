@@ -199,6 +199,48 @@
         </div>
       </div>
 
+      <!-- Master Prelims + Mains Timeline Banner (Visible Immediately on Open) -->
+      <div class="bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">🧭 UPSC CSE 2030 Master Timeline (Prelims + Mains)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">1st reading + short notes ready by Mid-2029 · Buffer for revisions & test series</p>
+          </div>
+          <span id="timeline-target-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+            Target: 900+ Mains | 380+ Maths
+          </span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Phase 1 · Now – Mid 2028 (1st–2nd Yr)</p>
+            <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">Foundation & Optional</p>
+            <ul class="mt-1.5 space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4">
+              <li>Maths Optional 1st reading + PYQs</li>
+              <li>GS Static (NCERTs + core books)</li>
+              <li>Zero-gap proof writing checklist</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Phase 2 · Mid 2028 – Mid 2029 (3rd Yr)</p>
+            <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">Mains-Exclusive & Writing</p>
+            <ul class="mt-1.5 space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4">
+              <li>GS-4 (Ethics), Essay, World History</li>
+              <li>Daily answer writing & short notes</li>
+              <li>Maths Optional full revision</li>
+            </ul>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Phase 3 · Mid 2029 – May 2030 (Final Yr)</p>
+            <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">Test Series & Peak Revision</p>
+            <ul class="mt-1.5 space-y-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4">
+              <li>Current affairs + CSAT RC/PYQs</li>
+              <li>Prelims & Mains full-length tests</li>
+              <li>Multi-pass short notes revisions</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <!-- Dynamic Editable Custom Targets Panel -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
         <div class="flex items-center justify-between mb-3">
@@ -401,10 +443,7 @@
         </div>
       </div>
 
-      <!-- Paper Switcher Tabs -->
       <div id="wt-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-      <!-- Topic Weightage List -->
       <div id="wt-list" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm"></div>
     </section>
 
@@ -1267,6 +1306,8 @@
 
       document.getElementById('header-subtitle').textContent =
         `Nikhilesh Kumar Singh · IAS 1st Pref · Maths ${maths}+ · MSRIT ${sgpa.toFixed(2)} SGPA`;
+      document.getElementById('timeline-target-pill').textContent =
+        `Target: ${totalMains}+ Mains | ${maths}+ Maths`;
       document.getElementById('card-maths-target-lbl').textContent = `Target: ${maths}/500`;
       document.getElementById('card-gs-target-lbl').textContent = `Target: ${gs}/1250`;
       document.getElementById('card-sgpa-target-lbl').textContent = `Target: ${cgpa.toFixed(2)}`;
@@ -2073,14 +2114,12 @@
         btn.addEventListener('click', () => switchNav(btn.dataset.jump));
       });
 
-      // Weightage sort toggle
       document.getElementById('wt-sort-btn').addEventListener('click', (e) => {
         wtSortMode = wtSortMode === 'desc' ? 'alpha' : 'desc';
         e.target.textContent = wtSortMode === 'desc' ? 'Sort: High → Low' : 'Sort: A → Z';
         renderWeightage();
       });
 
-      // Dynamic Custom Targets Listeners
       ['tgt-sgpa', 'tgt-cgpa', 'tgt-maths', 'tgt-gs', 'tgt-prelims-date'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
