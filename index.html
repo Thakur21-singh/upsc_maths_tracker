@@ -76,7 +76,7 @@
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Command Center Data?</h3>
       <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-        This will permanently delete all syllabus progress, revision counts, PYQ ticks, daily streaks, error logs, all 8 semesters' SGPA/CGPA entries, custom targets, and weekly review checks from this browser.
+        This will permanently delete all syllabus progress, revision counts, PYQ ticks, daily streaks, daily history logs, error logs, all 8 semesters' SGPA/CGPA entries, custom targets, and weekly review checks from this browser.
       </p>
       <div class="flex justify-end gap-3 mt-6">
         <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -199,7 +199,7 @@
         </div>
       </div>
 
-      <!-- Master Prelims + Mains Timeline Banner (Visible Immediately on Open) -->
+      <!-- Master Prelims + Mains Timeline Banner -->
       <div class="bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/40 rounded-2xl p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div>
@@ -334,46 +334,26 @@
         </div>
       </div>
 
-      <!-- Daily 3-Slot Lock -->
+      <!-- Flexible Daily Slots Lock -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Daily 3-Slot Lock</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Zero decision fatigue — lock your 3 non-negotiables for today.</p>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Daily Target Slots</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Edit any slot heading or sub-heading directly, add/remove slots, and auto-reset at 12:00 AM IST while saving today's work to History.
+            </p>
           </div>
-          <span id="slot-status-badge" class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-            0 / 3 Done Today
-          </span>
-        </div>
-
-        <div class="space-y-3 mt-4">
-          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-            <input id="slot1-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0" />
-            <div class="flex-1 min-w-0">
-              <label for="slot1-text" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Slot 1 (45–60 min) · Maths Optional</label>
-              <input id="slot1-text" type="text" placeholder="e.g., ODE: Clairaut's equation + 5 PYQs"
-                class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-            <input id="slot2-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-sky-500 focus:ring-sky-500 cursor-pointer shrink-0" />
-            <div class="flex-1 min-w-0">
-              <label id="slot2-label" for="slot2-text" class="block text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Slot 2 (College) · MSRIT B.E. Civil / 9.5 SGPA</label>
-              <input id="slot2-text" type="text" placeholder="e.g., C Programming (PLC14) & Chemistry (CYV12) CIE 3 revision"
-                class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-            <input id="slot3-check" type="checkbox" class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-violet-500 focus:ring-violet-500 cursor-pointer shrink-0" />
-            <div class="flex-1 min-w-0">
-              <label for="slot3-text" class="block text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Slot 3 (GS / Answer Writing) · GS Topic or Newspaper</label>
-              <input id="slot3-text" type="text" placeholder="e.g., The Hindu editorial + Polity FR notes"
-                class="w-full mt-1 bg-transparent text-sm font-medium text-slate-900 dark:text-white focus:outline-none border-b border-transparent focus:border-indigo-500 pb-0.5" />
-            </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="slot-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+              0 / 3 Done Today
+            </span>
+            <button type="button" id="add-slot-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+              + Add Slot
+            </button>
           </div>
         </div>
+
+        <div id="daily-slots-container" class="space-y-3 mt-4"></div>
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-5">
           <p id="streak-feedback" class="text-xs text-slate-500 dark:text-slate-400">
@@ -383,6 +363,22 @@
             Complete Today & +1 Streak 🔥
           </button>
         </div>
+      </div>
+
+      <!-- Date-wise Daily Target History Log -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">📜 Daily Target History (Date-wise)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Har din ka saved record — check karein kal ya kisi bhi date ko aapne kya target liya aur kya complete kiya.
+            </p>
+          </div>
+          <span id="history-count-badge" class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60">
+            0 Days Saved
+          </span>
+        </div>
+        <div id="daily-history-list" class="space-y-3 mt-4"></div>
       </div>
     </section>
 
@@ -642,7 +638,7 @@
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <h3 class="text-base font-bold text-slate-900 dark:text-white">Backup & Sync (Phone ↔ Laptop)</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Export a JSON file to back up your UPSC progress, custom targets, and all 8 semesters of SGPA/CGPA data.
+            Export a JSON file to back up your UPSC progress, custom targets, daily slots & history, and all 8 semesters of SGPA/CGPA data.
           </p>
           <div class="flex flex-wrap gap-3">
             <button id="export-json-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
@@ -683,7 +679,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h2 class="text-lg font-bold text-slate-900 dark:text-white">✨ UPSC 2030 AI Mentor</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Maths Optional doubt solver, PYQ quizzer & Daily 3-Slot planner.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Maths Optional doubt solver, PYQ quizzer & Daily Slot planner.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="ai-lang-select" title="AI Reply Language" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -714,8 +710,8 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button data-ai-prompt="Suggest my Daily 3-Slot Lock for today (Maths Optional, MSRIT Civil, and GS) based on my current syllabus progress and custom targets." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
-            🗓 Plan Today's 3 Slots
+          <button data-ai-prompt="Suggest my Daily Target Slots for today (Maths Optional, MSRIT Civil, and GS) based on my current syllabus progress and custom targets." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+            🗓 Plan Today's Slots
           </button>
           <button data-ai-prompt="Give me 2 UPSC CSE Maths Optional PYQ-level practice questions from Linear Algebra or ODE with concise solution hints." class="ai-quick-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition">
             📝 2 Maths Practice Qs
@@ -736,23 +732,24 @@
         </form>
       </div>
     </section>
-<!-- Embedded UPSC Master Sheet (Live) -->
-  <section id="master-sheet" class="mt-8 p-4 rounded-2xl bg-slate-900 border border-slate-700">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <h2 class="text-lg font-bold text-white">📊 UPSC Master Sheet (2030 Reference)</h2>
-      <a href="https://docs.google.com/spreadsheets/d/1jp-IO_OI6VYb8mUhRPOX3v5hqjpTVgDWXJ-f6ProCZU/edit?usp=sharing"
-         target="_blank"
-         rel="noopener noreferrer"
-         class="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white">
-        Open Full Screen ↗
-      </a>
-    </div>
-    <iframe
-      src="https://docs.google.com/spreadsheets/d/1jp-IO_OI6VYb8mUhRPOX3v5hqjpTVgDWXJ-f6ProCZU/preview"
-      class="w-full h-[75vh] rounded-xl border border-slate-700 bg-white"
-      loading="lazy">
-    </iframe>
-  </section>
+
+    <!-- Embedded UPSC Master Sheet (Live) -->
+    <section id="master-sheet" class="mt-8 p-4 rounded-2xl bg-slate-900 border border-slate-700">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-lg font-bold text-white">📊 UPSC Master Sheet (2030 Reference)</h2>
+        <a href="https://docs.google.com/spreadsheets/d/1jp-IO_OI6VYb8mUhRPOX3v5hqjpTVgDWXJ-f6ProCZU/edit?usp=sharing"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-500 text-white">
+          Open Full Screen ↗
+        </a>
+      </div>
+      <iframe
+        src="https://docs.google.com/spreadsheets/d/1jp-IO_OI6VYb8mUhRPOX3v5hqjpTVgDWXJ-f6ProCZU/preview"
+        class="w-full h-[75vh] rounded-xl border border-slate-700 bg-white"
+        loading="lazy">
+      </iframe>
+    </section>
   </main>
 
   <script>
@@ -1131,6 +1128,14 @@
       };
     }
 
+    function createDefaultSlots() {
+      return [
+        { id: 'slot-1', title: 'Slot 1 (45–60 min)', subtitle: 'Maths Optional', text: '', done: false },
+        { id: 'slot-2', title: 'Slot 2 (College)', subtitle: 'MSRIT B.E. Civil / 9.50 SGPA', text: '', done: false },
+        { id: 'slot-3', title: 'Slot 3 (GS / Answer Writing)', subtitle: 'GS Topic or Newspaper', text: '', done: false }
+      ];
+    }
+
     const DEFAULT_TARGETS = {
       sgpa: 9.5,
       cgpa: 9.5,
@@ -1143,7 +1148,7 @@
       { id: 'wk-1', text: 'Revise Error Log & tricky formulas from this week' },
       { id: 'wk-2', text: 'Attempt 2 timed Maths Optional PYQs (strict exam conditions)' },
       { id: 'wk-3', text: 'Update MSRIT Overlap Notes (26MAV11 / CV31 / CV41)' },
-      { id: 'wk-4', text: 'Clear any pending Daily 3-Slot Lock tasks' }
+      { id: 'wk-4', text: 'Clear any pending Daily Slot tasks' }
     ];
 
     const DEFAULT_ERROR_LOG = [
@@ -1158,7 +1163,7 @@
     ];
 
     // =========================================================================
-    // 2. STATE & PERSISTENCE (SAME STORAGE KEY SO OLD DATA STAYS SAFE!)
+    // 2. STATE & PERSISTENCE
     // =========================================================================
     const STORAGE_KEY = 'upsc_2030_command_center_v1';
     const THEME_KEY = 'upsc_2030_theme';
@@ -1172,10 +1177,9 @@
       lastStreakDate: '',
       dailySlots: {
         date: '',
-        s1Text: '', s1Done: false,
-        s2Text: '', s2Done: false,
-        s3Text: '', s3Done: false
+        slots: createDefaultSlots()
       },
+      dailyHistory: {},
       targets: { ...DEFAULT_TARGETS },
       sgpaMode: 'avg3',
       activeSem: 'sem1',
@@ -1183,7 +1187,7 @@
       errors: [...DEFAULT_ERROR_LOG],
       weekly: {},
       aiChat: [
-        { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily 3-Slot plan ke liye kuch bhi puchhein.' }
+        { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily Slot plan ke liye kuch bhi puchhein.' }
       ]
     };
 
@@ -1195,8 +1199,56 @@
     let wtSortMode = 'desc';
 
     function getTodayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    }
+
+    function formatDateLabel(dateKey) {
+      const d = new Date(`${dateKey}T12:00:00+05:30`);
+      if (isNaN(d.getTime())) return dateKey;
+      return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function normalizeSlotsFromParsed(parsedDaily) {
+      const defaults = createDefaultSlots();
+      if (parsedDaily && Array.isArray(parsedDaily.slots) && parsedDaily.slots.length > 0) {
+        return parsedDaily.slots.map((s, idx) => ({
+          id: s.id || `slot-${idx + 1}`,
+          title: typeof s.title === 'string' ? s.title : `Slot ${idx + 1}`,
+          subtitle: typeof s.subtitle === 'string' ? s.subtitle : 'Custom Focus',
+          text: typeof s.text === 'string' ? s.text : '',
+          done: Boolean(s.done)
+        }));
+      }
+      if (parsedDaily) {
+        defaults[0].text = parsedDaily.s1Text || '';
+        defaults[0].done = Boolean(parsedDaily.s1Done);
+        defaults[1].text = parsedDaily.s2Text || '';
+        defaults[1].done = Boolean(parsedDaily.s2Done);
+        defaults[2].text = parsedDaily.s3Text || '';
+        defaults[2].done = Boolean(parsedDaily.s3Done);
+      }
+      return defaults;
+    }
+
+    function syncTodayToHistory(streakLocked = false) {
+      const today = getTodayKey();
+      const slots = state.dailySlots.slots || [];
+      const hasAnyContent = slots.some(s => (s.text && s.text.trim()) || s.done);
+      const prev = state.dailyHistory[today];
+      if (!hasAnyContent && !prev && !streakLocked) return;
+
+      state.dailyHistory[today] = {
+        date: today,
+        streakLocked: Boolean(streakLocked || (prev && prev.streakLocked)),
+        updatedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        slots: slots.map(s => ({
+          id: s.id,
+          title: s.title,
+          subtitle: s.subtitle,
+          text: s.text || '',
+          done: Boolean(s.done)
+        }))
+      };
     }
 
     function loadState() {
@@ -1212,10 +1264,15 @@
           } else if (Array.isArray(parsed.sgpaSubjects) && parsed.sgpaSubjects.length) {
             mergedSemesters.sem1 = parsed.sgpaSubjects;
           }
+          const normalizedSlots = normalizeSlotsFromParsed(parsed.dailySlots);
           state = {
             ...state,
             ...parsed,
-            dailySlots: { ...state.dailySlots, ...(parsed.dailySlots || {}) },
+            dailySlots: {
+              date: parsed.dailySlots?.date || '',
+              slots: normalizedSlots
+            },
+            dailyHistory: (parsed.dailyHistory && typeof parsed.dailyHistory === 'object') ? parsed.dailyHistory : {},
             targets: { ...DEFAULT_TARGETS, ...(parsed.targets || {}) },
             items: parsed.items || {},
             collapsed: parsed.collapsed || {},
@@ -1230,12 +1287,30 @@
       } catch (e) {
         console.error('Failed to load state:', e);
       }
+
       const today = getTodayKey();
       if (state.dailySlots.date !== today) {
-        state.dailySlots.date = today;
-        state.dailySlots.s1Done = false;
-        state.dailySlots.s2Done = false;
-        state.dailySlots.s3Done = false;
+        if (state.dailySlots.date) {
+          const oldSlots = state.dailySlots.slots || [];
+          const hadContent = oldSlots.some(s => (s.text && s.text.trim()) || s.done);
+          if (hadContent && !state.dailyHistory[state.dailySlots.date]) {
+            state.dailyHistory[state.dailySlots.date] = {
+              date: state.dailySlots.date,
+              streakLocked: state.lastStreakDate === state.dailySlots.date,
+              updatedAt: 'Saved',
+              slots: oldSlots.map(s => ({ ...s }))
+            };
+          }
+        }
+        const freshSlots = (state.dailySlots.slots || createDefaultSlots()).map(s => ({
+          ...s,
+          text: '',
+          done: false
+        }));
+        state.dailySlots = {
+          date: today,
+          slots: freshSlots
+        };
         saveState();
       }
     }
@@ -1327,7 +1402,6 @@
       document.getElementById('card-maths-target-lbl').textContent = `Target: ${maths}/500`;
       document.getElementById('card-gs-target-lbl').textContent = `Target: ${gs}/1250`;
       document.getElementById('card-sgpa-target-lbl').textContent = `Target: ${cgpa.toFixed(2)}`;
-      document.getElementById('slot2-label').textContent = `Slot 2 (College) · MSRIT B.E. Civil / ${sgpa.toFixed(2)} SGPA`;
     }
 
     // =========================================================================
@@ -1606,8 +1680,176 @@
     }
 
     // =========================================================================
-    // 6. MODULE 1: DASHBOARD & DAILY 3-SLOT LOCK
+    // 6. MODULE 1: DASHBOARD, FLEXIBLE SLOTS & DATE-WISE HISTORY
     // =========================================================================
+    const SLOT_ACCENTS = [
+      'text-emerald-600 dark:text-emerald-400',
+      'text-sky-600 dark:text-sky-400',
+      'text-violet-600 dark:text-violet-400',
+      'text-amber-600 dark:text-amber-400',
+      'text-rose-600 dark:text-rose-400'
+    ];
+
+    function renderDailySlots() {
+      const container = document.getElementById('daily-slots-container');
+      const slots = state.dailySlots.slots || [];
+
+      container.innerHTML = slots.map((slot, idx) => {
+        const accent = SLOT_ACCENTS[idx % SLOT_ACCENTS.length];
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+                <input type="text" data-slot-title="${idx}" value="${escapeHtml(slot.title)}" placeholder="Slot Heading"
+                  class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider ${accent} focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44 sm:w-52" />
+                <input type="text" data-slot-sub="${idx}" value="${escapeHtml(slot.subtitle)}" placeholder="Sub-heading / Focus"
+                  class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 flex-1 min-w-[160px]" />
+              </div>
+              ${slots.length > 1 ? `
+                <button type="button" data-del-slot="${idx}" title="Delete Slot" class="self-end sm:self-auto text-xs font-semibold text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                  ✕ Remove
+                </button>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+              <input type="checkbox" data-slot-check="${idx}" ${slot.done ? 'checked' : ''}
+                class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0" />
+              <input type="text" data-slot-text="${idx}" value="${escapeHtml(slot.text)}" placeholder="Write today's target for this slot..."
+                class="w-full bg-transparent text-sm font-medium ${slot.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'} focus:outline-none border-b border-slate-200 dark:border-slate-800 focus:border-indigo-500 pb-1" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-slot-title]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.slotTitle);
+          state.dailySlots.slots[idx].title = e.target.value;
+          syncTodayToHistory(false);
+          saveState();
+          renderDailyHistory();
+        });
+      });
+
+      container.querySelectorAll('[data-slot-sub]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.slotSub);
+          state.dailySlots.slots[idx].subtitle = e.target.value;
+          syncTodayToHistory(false);
+          saveState();
+          renderDailyHistory();
+        });
+      });
+
+      container.querySelectorAll('[data-slot-text]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.slotText);
+          state.dailySlots.slots[idx].text = e.target.value;
+          syncTodayToHistory(false);
+          saveState();
+          renderDailyHistory();
+        });
+      });
+
+      container.querySelectorAll('[data-slot-check]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.slotCheck);
+          state.dailySlots.slots[idx].done = e.target.checked;
+          syncTodayToHistory(false);
+          saveState();
+          renderDailySlots();
+          updateSlotBadge();
+          renderDailyHistory();
+        });
+      });
+
+      container.querySelectorAll('[data-del-slot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.delSlot);
+          state.dailySlots.slots.splice(idx, 1);
+          syncTodayToHistory(false);
+          saveState();
+          renderDailySlots();
+          updateSlotBadge();
+          renderDailyHistory();
+          showToast('Slot removed.');
+        });
+      });
+    }
+
+    function updateSlotBadge() {
+      const slots = state.dailySlots.slots || [];
+      const doneCount = slots.filter(s => s.done).length;
+      const badge = document.getElementById('slot-status-badge');
+      badge.textContent = `${doneCount} / ${slots.length} Done Today`;
+      badge.className = (slots.length > 0 && doneCount === slots.length)
+        ? 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+        : 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+    }
+
+    function renderDailyHistory() {
+      const listEl = document.getElementById('daily-history-list');
+      const badgeEl = document.getElementById('history-count-badge');
+      const entries = Object.values(state.dailyHistory || {}).sort((a, b) => b.date.localeCompare(a.date));
+
+      badgeEl.textContent = `${entries.length} ${entries.length === 1 ? 'Day' : 'Days'} Saved`;
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 rounded-xl bg-slate-50 dark:bg-slate-950/50 border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+            Abhi tak koi history save nahi hui. Upar kisi slot mein target likhein ya <strong>Complete Today</strong> dabayein.
+          </div>
+        `;
+        return;
+      }
+
+      const today = getTodayKey();
+      listEl.innerHTML = entries.map(entry => {
+        const slots = entry.slots || [];
+        const doneCount = slots.filter(s => s.done).length;
+        const isToday = entry.date === today;
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border ${isToday ? 'border-indigo-300 dark:border-indigo-500/50' : 'border-slate-200 dark:border-slate-800'} space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white">${formatDateLabel(entry.date)}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${entry.date}</span>
+                ${isToday ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">Today</span>' : ''}
+                ${entry.streakLocked ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">🔥 Streak</span>' : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">${doneCount}/${slots.length} Done</span>
+                <button type="button" data-del-hist="${entry.date}" title="Delete this day's history" class="text-[11px] text-slate-400 hover:text-rose-500 px-1.5 py-0.5 rounded">✕</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${slots.map(s => `
+                <div class="px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2 text-xs">
+                  <span class="mt-0.5 font-bold ${s.done ? 'text-emerald-500' : 'text-slate-400'}">${s.done ? '✓' : '○'}</span>
+                  <div class="min-w-0">
+                    <p class="font-bold text-slate-800 dark:text-slate-200 truncate">
+                      ${escapeHtml(s.title || 'Slot')} <span class="font-normal text-slate-500 dark:text-slate-400">· ${escapeHtml(s.subtitle || '')}</span>
+                    </p>
+                    <p class="text-slate-600 dark:text-slate-300 break-words mt-0.5">${escapeHtml(s.text || '(No target text)')}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-del-hist]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dk = btn.dataset.delHist;
+          delete state.dailyHistory[dk];
+          saveState();
+          renderDailyHistory();
+          showToast(`History for ${dk} removed.`);
+        });
+      });
+    }
+
     function renderDashboard() {
       let mathsTotal = 0, mathsDone = 0;
       let gsTotal = 0, gsDone = 0;
@@ -1646,25 +1888,15 @@
         ? `Logged today (${today})`
         : state.lastStreakDate ? `Last: ${state.lastStreakDate}` : 'Not logged today';
 
-      document.getElementById('slot1-text').value = state.dailySlots.s1Text;
-      document.getElementById('slot1-check').checked = state.dailySlots.s1Done;
-      document.getElementById('slot2-text').value = state.dailySlots.s2Text;
-      document.getElementById('slot2-check').checked = state.dailySlots.s2Done;
-      document.getElementById('slot3-text').value = state.dailySlots.s3Text;
-      document.getElementById('slot3-check').checked = state.dailySlots.s3Done;
-
-      const doneCount = [state.dailySlots.s1Done, state.dailySlots.s2Done, state.dailySlots.s3Done].filter(Boolean).length;
-      const badge = document.getElementById('slot-status-badge');
-      badge.textContent = `${doneCount} / 3 Done Today`;
-      badge.className = doneCount === 3
-        ? 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
-        : 'inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+      renderDailySlots();
+      updateSlotBadge();
+      renderDailyHistory();
 
       const completeBtn = document.getElementById('complete-day-btn');
       completeBtn.disabled = completedToday;
       completeBtn.textContent = completedToday ? '✓ Today Already Logged' : 'Complete Today & +1 Streak 🔥';
       document.getElementById('streak-feedback').textContent = completedToday
-        ? `Awesome discipline, Nikhilesh! Streak locked for ${today}.`
+        ? `Awesome discipline, Nikhilesh! Streak & history locked for ${today}.`
         : "Finish your slots and lock in today's streak!";
 
       updateTargetLabels();
@@ -2214,16 +2446,21 @@
         showToast('Current semester SEE set to 49/50');
       });
 
-      ['1', '2', '3'].forEach(n => {
-        document.getElementById(`slot${n}-text`).addEventListener('input', (e) => {
-          state.dailySlots[`s${n}Text`] = e.target.value;
-          saveState();
+      document.getElementById('add-slot-btn').addEventListener('click', () => {
+        const num = (state.dailySlots.slots || []).length + 1;
+        state.dailySlots.slots.push({
+          id: `slot-${Date.now()}`,
+          title: `Slot ${num}`,
+          subtitle: 'Custom Focus',
+          text: '',
+          done: false
         });
-        document.getElementById(`slot${n}-check`).addEventListener('change', (e) => {
-          state.dailySlots[`s${n}Done`] = e.target.checked;
-          saveState();
-          renderDashboard();
-        });
+        syncTodayToHistory(false);
+        saveState();
+        renderDailySlots();
+        updateSlotBadge();
+        renderDailyHistory();
+        showToast(`Slot ${num} added!`);
       });
 
       document.getElementById('complete-day-btn').addEventListener('click', () => {
@@ -2231,9 +2468,10 @@
         if (state.lastStreakDate === today) return;
         state.streak += 1;
         state.lastStreakDate = today;
+        syncTodayToHistory(true);
         saveState();
         renderDashboard();
-        showToast(`Streak increased to ${state.streak} days!`);
+        showToast(`Streak increased to ${state.streak} days & history saved!`);
       });
 
       document.querySelectorAll('.subtab-btn').forEach(btn => {
@@ -2313,7 +2551,11 @@
             state = {
               ...state,
               ...parsed,
-              dailySlots: { ...state.dailySlots, ...(parsed.dailySlots || {}) },
+              dailySlots: {
+                date: parsed.dailySlots?.date || getTodayKey(),
+                slots: normalizeSlotsFromParsed(parsed.dailySlots)
+              },
+              dailyHistory: (parsed.dailyHistory && typeof parsed.dailyHistory === 'object') ? parsed.dailyHistory : {},
               targets: { ...DEFAULT_TARGETS, ...(parsed.targets || {}) },
               items: parsed.items || {},
               collapsed: parsed.collapsed || {},
@@ -2374,14 +2616,15 @@
         localStorage.removeItem(STORAGE_KEY);
         state = {
           items: {}, collapsed: {}, streak: 0, lastStreakDate: '',
-          dailySlots: { date: getTodayKey(), s1Text: '', s1Done: false, s2Text: '', s2Done: false, s3Text: '', s3Done: false },
+          dailySlots: { date: getTodayKey(), slots: createDefaultSlots() },
+          dailyHistory: {},
           targets: { ...DEFAULT_TARGETS },
           sgpaMode: 'avg3',
           activeSem: 'sem1',
           semesters: createDefaultSemesters(),
           errors: [...DEFAULT_ERROR_LOG], weekly: {},
           aiChat: [
-            { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily 3-Slot plan ke liye kuch bhi puchhein.' }
+            { role: 'model', text: 'Namaste Nikhilesh! Main aapka UPSC CSE 2030 AI Mentor hoon. Maths Optional doubt, PYQ practice, ya aaj ke Daily Slot plan ke liye kuch bhi puchhein.' }
           ]
         };
         saveState();
@@ -2420,7 +2663,7 @@
 
       document.getElementById('ai-clear-btn').addEventListener('click', () => {
         state.aiChat = [
-          { role: 'model', text: 'Chat cleared! Kuch naya puchhein — Maths Optional doubt, PYQ, ya Daily 3-Slot plan.' }
+          { role: 'model', text: 'Chat cleared! Kuch naya puchhein — Maths Optional doubt, PYQ, ya Daily Slot plan.' }
         ];
         saveState();
         renderAIChat();
