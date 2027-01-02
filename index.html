@@ -76,7 +76,7 @@
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Command Center Data?</h3>
       <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-        This will permanently delete all syllabus progress, revision counts, PYQ ticks, daily streaks, daily history logs, error logs, all 8 semesters' SGPA/CGPA entries, custom targets, and weekly review checks from this browser.
+        This will permanently delete all syllabus progress, revision counts, PYQ ticks, daily streaks, habits, Pomodoro logs, mock tests, error logs, all 8 semesters' SGPA/CGPA entries, custom targets, and weekly review checks from this browser.
       </p>
       <div class="flex justify-end gap-3 mt-6">
         <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -94,7 +94,7 @@
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <h3 class="text-lg font-bold text-slate-900 dark:text-white">Reset All Revision Counts?</h3>
       <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-        This will set every sub-topic's revision count back to <strong>0</strong> and clear all "Last Revised" dates. Your completion statuses, PYQ ticks, daily streak, and error logs will stay safe.
+        This will set every sub-topic's revision count back to <strong>0</strong> and clear all "Last Revised" & next due dates. Your completion statuses, PYQ ticks, daily streak, and error logs will stay safe.
       </p>
       <div class="flex justify-end gap-3 mt-6">
         <button id="cancel-reset-revs-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -147,6 +147,18 @@
       <button data-nav="syllabus" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
         Master Syllabus
       </button>
+      <button data-nav="revisions" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        🔁 Revisions
+      </button>
+      <button data-nav="focus" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        ⏱ Focus Timer
+      </button>
+      <button data-nav="habits" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        🔥 Habits & Heatmap
+      </button>
+      <button data-nav="mocks" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+        🎯 Mock Tests
+      </button>
       <button data-nav="weightage" class="nav-tab whitespace-nowrap px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
         📊 Weightage
       </button>
@@ -183,19 +195,89 @@
             <p id="dash-today-date" class="text-xs text-indigo-200 mt-1.5"></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button data-jump="syllabus" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm">
-              Open Maths Optional →
+            <button data-jump="focus" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-indigo-700 hover:bg-indigo-50 transition shadow-sm">
+              ⏱ Focus Timer
             </button>
-            <button data-jump="weightage" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
-              📊 Weightage
+            <button data-jump="revisions" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+              🔁 Due Revisions
             </button>
-            <button data-jump="sgpa" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
-              🎓 SGPA / CGPA
+            <button data-jump="habits" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+              🔥 Habits
             </button>
-            <button data-jump="errors" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
-              Error Log
+            <button data-jump="mocks" class="jump-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+              🎯 Mock Tests
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Maths Optional</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-maths-pct" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</span>
+            <span id="card-maths-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="card-maths-bar" class="progress-fill h-2 rounded-full bg-emerald-500" style="width:0%"></div>
+          </div>
+          <p id="card-maths-target-lbl" class="text-[10px] text-slate-400 mt-1.5">Target: 380/500</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">GS I–IV</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-gs-pct" class="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">0%</span>
+            <span id="card-gs-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="card-gs-bar" class="progress-fill h-2 rounded-full bg-sky-500" style="width:0%"></div>
+          </div>
+          <p id="card-gs-target-lbl" class="text-[10px] text-slate-400 mt-1.5">Target: 560/1250</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall CGPA</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-sgpa-val" class="text-2xl sm:text-3xl font-extrabold text-amber-500">--</span>
+            <span id="card-sgpa-target-lbl" class="text-[11px] text-slate-500 dark:text-slate-400">Target: 9.50</span>
+          </div>
+          <p id="card-sgpa-mode" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 truncate">3-Test Average</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Streak</p>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span id="card-streak" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</span>
+            <span class="text-xs font-semibold text-amber-500">🔥 days</span>
+          </div>
+          <p id="card-last-streak" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 truncate">Not logged today</p>
+        </div>
+      </div>
+
+      <!-- Mini Focus & Revision Overview Banner -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Today's Focus</p>
+            <p id="dash-focus-mins" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">0 min</p>
+          </div>
+          <button data-jump="focus" class="jump-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">Start →</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Revisions Due</p>
+            <p id="dash-due-revs" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">0 topics</p>
+          </div>
+          <button data-jump="revisions" class="jump-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">Review →</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Mock Accuracy</p>
+            <p id="dash-mock-acc" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">--%</p>
+          </div>
+          <button data-jump="mocks" class="jump-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">Analyze →</button>
         </div>
       </div>
 
@@ -290,50 +372,6 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Maths Optional</p>
-          <div class="flex items-baseline justify-between mt-1.5">
-            <span id="card-maths-pct" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0%</span>
-            <span id="card-maths-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
-          </div>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
-            <div id="card-maths-bar" class="progress-fill h-2 rounded-full bg-emerald-500" style="width:0%"></div>
-          </div>
-          <p id="card-maths-target-lbl" class="text-[10px] text-slate-400 mt-1.5">Target: 380/500</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">GS I–IV</p>
-          <div class="flex items-baseline justify-between mt-1.5">
-            <span id="card-gs-pct" class="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">0%</span>
-            <span id="card-gs-count" class="text-[11px] text-slate-500 dark:text-slate-400">0/0</span>
-          </div>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
-            <div id="card-gs-bar" class="progress-fill h-2 rounded-full bg-sky-500" style="width:0%"></div>
-          </div>
-          <p id="card-gs-target-lbl" class="text-[10px] text-slate-400 mt-1.5">Target: 560/1250</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall CGPA</p>
-          <div class="flex items-baseline justify-between mt-1.5">
-            <span id="card-sgpa-val" class="text-2xl sm:text-3xl font-extrabold text-amber-500">--</span>
-            <span id="card-sgpa-target-lbl" class="text-[11px] text-slate-500 dark:text-slate-400">Target: 9.50</span>
-          </div>
-          <p id="card-sgpa-mode" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 truncate">3-Test Average</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Streak</p>
-          <div class="flex items-baseline justify-between mt-1.5">
-            <span id="card-streak" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</span>
-            <span class="text-xs font-semibold text-amber-500">🔥 days</span>
-          </div>
-          <p id="card-last-streak" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 truncate">Not logged today</p>
-        </div>
-      </div>
-
       <!-- Flexible Daily Slots Lock -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -420,6 +458,188 @@
       </div>
 
       <div id="syllabus-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================
+         MODULE: SPACED REPETITION REVISIONS (NEW)
+         =================================================== -->
+    <section id="view-revisions" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">🔁 Spaced Repetition Queue</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Automatic schedule: <strong>R1 (+1d) → R2 (+3d) → R3 (+7d) → R4 (+15d) → R5+ (+30d)</strong>. Click <strong>Mark Revised</strong> to push to next cycle.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="rev-due-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">0 Due</span>
+          <span id="rev-total-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 dark:bg-sky-900/40 text-sky-800 dark:text-sky-300">0 Tracked</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-rose-600 dark:text-rose-400">Due Today & Overdue</h3>
+          <div id="rev-due-list" class="space-y-2.5"></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300">Upcoming Scheduled Revisions</h3>
+          <div id="rev-upcoming-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         MODULE: POMODORO FOCUS TIMER (NEW)
+         =================================================== -->
+    <section id="view-focus" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col items-center text-center space-y-5">
+          <div class="flex flex-wrap justify-center gap-2">
+            <button data-pomo-mode="focus" data-pomo-min="25" class="pomo-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm">Focus (25m)</button>
+            <button data-pomo-mode="deep" data-pomo-min="50" class="pomo-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Deep Work (50m)</button>
+            <button data-pomo-mode="short" data-pomo-min="5" class="pomo-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Short Break (5m)</button>
+            <button data-pomo-mode="long" data-pomo-min="15" class="pomo-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Long Break (15m)</button>
+          </div>
+
+          <div class="w-full max-w-xs">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Active Subject</label>
+            <select id="pomo-subject" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Maths Optional">Maths Optional</option>
+              <option value="GS Paper I–III">GS Paper I–III</option>
+              <option value="GS IV (Ethics) / Essay">GS IV (Ethics) / Essay</option>
+              <option value="MSRIT B.E. Civil">MSRIT B.E. Civil</option>
+              <option value="CSAT / Answer Writing">CSAT / Answer Writing</option>
+            </select>
+          </div>
+
+          <div id="pomo-display" class="text-6xl sm:text-7xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white py-2">
+            25:00
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3">
+            <button id="pomo-start-btn" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition">
+              ▶ Start
+            </button>
+            <button id="pomo-reset-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              ↺ Reset
+            </button>
+            <button id="pomo-log-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              ✓ Log Session Now
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Focus Summary</h3>
+            <span id="pomo-total-today" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">0 min today</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400">Total Sessions Logged</span>
+            <span id="pomo-sessions-count" class="font-bold text-slate-900 dark:text-white">0</span>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Recent Sessions</p>
+            <div id="pomo-history-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         MODULE: HABITS & CONSISTENCY HEATMAP (NEW)
+         =================================================== -->
+    <section id="view-habits" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">🔥 12-Week Consistency Heatmap</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Combined daily intensity from completed habits, Focus sessions, and streak locks.</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400">
+            <span>Less</span>
+            <span class="w-3 h-3 rounded-sm bg-slate-200 dark:bg-slate-800"></span>
+            <span class="w-3 h-3 rounded-sm bg-emerald-300 dark:bg-emerald-900"></span>
+            <span class="w-3 h-3 rounded-sm bg-emerald-500 dark:bg-emerald-600"></span>
+            <span class="w-3 h-3 rounded-sm bg-emerald-700 dark:bg-emerald-400"></span>
+            <span>More</span>
+          </div>
+        </div>
+        <div id="habit-heatmap" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Daily Habits Tracker</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Unlimited free habits — tick off each day to grow your streak.</p>
+          </div>
+          <form id="habit-form" class="flex gap-2">
+            <input id="habit-input" type="text" required placeholder="New habit (e.g., 2 PYQs)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">+ Add</button>
+          </form>
+        </div>
+        <div id="habit-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         MODULE: MOCK TEST ERROR ANALYTICS (NEW)
+         =================================================== -->
+    <section id="view-mocks" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">🎯 Log a Mock Test</h2>
+        <form id="mock-form" class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+          <input id="mock-name" type="text" required placeholder="Test Name (e.g., Vision FLT-1)" class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="mock-type" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="Prelims GS">Prelims GS</option>
+            <option value="CSAT">CSAT</option>
+            <option value="Maths Optional">Maths Optional</option>
+            <option value="Mains GS">Mains GS</option>
+          </select>
+          <input id="mock-score" type="number" step="0.5" required placeholder="Score" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="mock-max" type="number" step="1" required value="200" placeholder="Max Marks" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="mock-date" type="date" class="px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="mock-right" type="number" min="0" placeholder="Right Qs" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="mock-wrong" type="number" min="0" placeholder="Wrong Qs" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="mock-err-type" class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="Conceptual Gap">Primary Mistake: Conceptual Gap</option>
+            <option value="Factual Error">Primary Mistake: Factual Error</option>
+            <option value="Silly Mistake">Primary Mistake: Silly Mistake</option>
+            <option value="Time Management">Primary Mistake: Time Management</option>
+          </select>
+          <button type="submit" class="col-span-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
+            + Save Mock Test
+          </button>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Mistake Pattern Breakdown</h3>
+          <div id="mock-error-bars" class="space-y-3"></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Performance Overview</h3>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-500">Tests</p>
+              <p id="mock-stat-count" class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">0</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-500">Avg Score</p>
+              <p id="mock-stat-avg" class="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">0%</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-500">Accuracy</p>
+              <p id="mock-stat-acc" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">--%</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mock-list" class="space-y-3"></div>
     </section>
 
     <!-- ===================================================
@@ -638,7 +858,7 @@
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <h3 class="text-base font-bold text-slate-900 dark:text-white">Backup & Sync (Phone ↔ Laptop)</h3>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Export a JSON file to back up your UPSC progress, custom targets, daily slots & history, and all 8 semesters of SGPA/CGPA data.
+            Export a JSON file to back up your UPSC progress, habits, focus logs, mocks, custom targets, daily slots & history, and all 8 semesters of SGPA/CGPA data.
           </p>
           <div class="flex flex-wrap gap-3">
             <button id="export-json-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm">
@@ -1018,6 +1238,16 @@
       ]
     };
 
+    // Helper: Map item id -> title & topic
+    const ITEM_LOOKUP = {};
+    Object.entries(SYLLABUS).forEach(([tabKey, topics]) => {
+      topics.forEach(t => {
+        t.items.forEach(i => {
+          ITEM_LOOKUP[i.id] = { text: i.text, topic: t.title, tab: tabKey };
+        });
+      });
+    });
+
     // UPSC TOPIC WEIGHTAGE DATA (2014–2016)
     const WEIGHTAGE_DATA = {
       essay: {
@@ -1136,6 +1366,14 @@
       ];
     }
 
+    function createDefaultHabits() {
+      return [
+        { id: 'hab-1', name: 'Maths Optional Practice (Min 45m)', logs: {} },
+        { id: 'hab-2', name: 'NCERT / GS Reading', logs: {} },
+        { id: 'hab-3', name: 'Daily Revision (Spaced Queue)', logs: {} }
+      ];
+    }
+
     const DEFAULT_TARGETS = {
       sgpa: 9.5,
       cgpa: 9.5,
@@ -1180,6 +1418,9 @@
         slots: createDefaultSlots()
       },
       dailyHistory: {},
+      habits: createDefaultHabits(),
+      pomoLogs: [],
+      mocks: [],
       targets: { ...DEFAULT_TARGETS },
       sgpaMode: 'avg3',
       activeSem: 'sem1',
@@ -1198,8 +1439,28 @@
     let activeWtPaper = 'essay';
     let wtSortMode = 'desc';
 
+    // Pomodoro runtime vars
+    let pomoTimer = null;
+    let pomoDurationMin = 25;
+    let pomoRemainingSec = 25 * 60;
+    let pomoRunning = false;
+
     function getTodayKey() {
       return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    }
+
+    function addDaysToKey(dateKey, days) {
+      const d = new Date(`${dateKey}T12:00:00+05:30`);
+      d.setDate(d.getDate() + days);
+      return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    }
+
+    function getNextIntervalDays(revCount) {
+      if (revCount <= 1) return 1;
+      if (revCount === 2) return 3;
+      if (revCount === 3) return 7;
+      if (revCount === 4) return 15;
+      return 30;
     }
 
     function formatDateLabel(dateKey) {
@@ -1219,14 +1480,6 @@
           done: Boolean(s.done)
         }));
       }
-      if (parsedDaily) {
-        defaults[0].text = parsedDaily.s1Text || '';
-        defaults[0].done = Boolean(parsedDaily.s1Done);
-        defaults[1].text = parsedDaily.s2Text || '';
-        defaults[1].done = Boolean(parsedDaily.s2Done);
-        defaults[2].text = parsedDaily.s3Text || '';
-        defaults[2].done = Boolean(parsedDaily.s3Done);
-      }
       return defaults;
     }
 
@@ -1242,11 +1495,7 @@
         streakLocked: Boolean(streakLocked || (prev && prev.streakLocked)),
         updatedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
         slots: slots.map(s => ({
-          id: s.id,
-          title: s.title,
-          subtitle: s.subtitle,
-          text: s.text || '',
-          done: Boolean(s.done)
+          id: s.id, title: s.title, subtitle: s.subtitle, text: s.text || '', done: Boolean(s.done)
         }))
       };
     }
@@ -1273,6 +1522,9 @@
               slots: normalizedSlots
             },
             dailyHistory: (parsed.dailyHistory && typeof parsed.dailyHistory === 'object') ? parsed.dailyHistory : {},
+            habits: Array.isArray(parsed.habits) && parsed.habits.length ? parsed.habits : createDefaultHabits(),
+            pomoLogs: Array.isArray(parsed.pomoLogs) ? parsed.pomoLogs : [],
+            mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
             targets: { ...DEFAULT_TARGETS, ...(parsed.targets || {}) },
             items: parsed.items || {},
             collapsed: parsed.collapsed || {},
@@ -1303,14 +1555,9 @@
           }
         }
         const freshSlots = (state.dailySlots.slots || createDefaultSlots()).map(s => ({
-          ...s,
-          text: '',
-          done: false
+          ...s, text: '', done: false
         }));
-        state.dailySlots = {
-          date: today,
-          slots: freshSlots
-        };
+        state.dailySlots = { date: today, slots: freshSlots };
         saveState();
       }
     }
@@ -1325,7 +1572,7 @@
 
     function getItemData(id) {
       if (!state.items[id]) {
-        state.items[id] = { status: 'not-started', rev: 0, lastRev: '', pyq: false };
+        state.items[id] = { status: 'not-started', rev: 0, lastRev: '', nextRevDate: '', pyq: false };
       }
       return state.items[id];
     }
@@ -1409,7 +1656,7 @@
     // =========================================================================
     function switchNav(nav) {
       activeNav = nav;
-      ['dashboard', 'syllabus', 'weightage', 'sgpa', 'errors', 'review', 'ai'].forEach(v => {
+      ['dashboard', 'syllabus', 'revisions', 'focus', 'habits', 'mocks', 'weightage', 'sgpa', 'errors', 'review', 'ai'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== nav);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -1420,11 +1667,270 @@
       });
       if (nav === 'dashboard') renderDashboard();
       if (nav === 'syllabus') renderSyllabus();
+      if (nav === 'revisions') renderRevisions();
+      if (nav === 'focus') renderFocus();
+      if (nav === 'habits') renderHabits();
+      if (nav === 'mocks') renderMocks();
       if (nav === 'weightage') renderWeightage();
       if (nav === 'sgpa') renderSGPA();
       if (nav === 'errors') renderErrors();
       if (nav === 'review') renderWeekly();
       if (nav === 'ai') renderAIChat();
+    }
+
+    // =========================================================================
+    // NEW MODULE A: SPACED REPETITION REVISIONS
+    // =========================================================================
+    function logRevision(itemId) {
+      const d = getItemData(itemId);
+      d.rev = (d.rev || 0) + 1;
+      const today = getTodayKey();
+      d.lastRev = new Date().toLocaleDateString('en-GB');
+      d.nextRevDate = addDaysToKey(today, getNextIntervalDays(d.rev));
+      saveState();
+      showToast(`Revision #${d.rev} logged! Next due: ${d.nextRevDate}`);
+    }
+
+    function renderRevisions() {
+      const today = getTodayKey();
+      const due = [];
+      const upcoming = [];
+
+      Object.entries(state.items).forEach(([id, data]) => {
+        if ((data.rev || 0) > 0 && data.nextRevDate && ITEM_LOOKUP[id]) {
+          const entry = { id, ...ITEM_LOOKUP[id], ...data };
+          if (data.nextRevDate <= today) due.push(entry);
+          else upcoming.push(entry);
+        }
+      });
+
+      due.sort((a, b) => a.nextRevDate.localeCompare(b.nextRevDate));
+      upcoming.sort((a, b) => a.nextRevDate.localeCompare(b.nextRevDate));
+
+      document.getElementById('rev-due-badge').textContent = `${due.length} Due`;
+      document.getElementById('rev-total-badge').textContent = `${due.length + upcoming.length} Tracked`;
+
+      const dueEl = document.getElementById('rev-due-list');
+      dueEl.innerHTML = due.length ? due.map(item => `
+        <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-900/50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.text)}</p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">Rev #${item.rev} · Due ${item.nextRevDate}</p>
+          </div>
+          <button type="button" data-mark-rev="${item.id}" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            Mark Revised
+          </button>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">Sab up-to-date hai! Click <strong>+</strong> on any topic in Master Syllabus to start spaced repetition.</p>`;
+
+      const upEl = document.getElementById('rev-upcoming-list');
+      upEl.innerHTML = upcoming.length ? upcoming.map(item => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(item.text)}</p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">Rev #${item.rev} · Next: ${item.nextRevDate}</p>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300">${item.nextRevDate}</span>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">No upcoming scheduled revisions yet.</p>`;
+
+      dueEl.querySelectorAll('[data-mark-rev]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          logRevision(btn.dataset.markRev);
+          renderRevisions();
+          renderDashboard();
+        });
+      });
+    }
+
+    // =========================================================================
+    // NEW MODULE B: POMODORO FOCUS TIMER
+    // =========================================================================
+    function updatePomoDisplay() {
+      const m = Math.floor(pomoRemainingSec / 60).toString().padStart(2, '0');
+      const s = (pomoRemainingSec % 60).toString().padStart(2, '0');
+      document.getElementById('pomo-display').textContent = `${m}:${s}`;
+    }
+
+    function logPomoSession(mins) {
+      const subject = document.getElementById('pomo-subject').value;
+      const today = getTodayKey();
+      state.pomoLogs.unshift({
+        id: `pomo-${Date.now()}`,
+        date: today,
+        time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        subject,
+        minutes: mins
+      });
+      saveState();
+      renderFocus();
+      renderDashboard();
+      showToast(`Logged ${mins} min focus session (${subject})!`);
+    }
+
+    function renderFocus() {
+      updatePomoDisplay();
+      const today = getTodayKey();
+      const todayMins = state.pomoLogs.filter(l => l.date === today).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+      document.getElementById('pomo-total-today').textContent = `${todayMins} min today`;
+      document.getElementById('pomo-sessions-count').textContent = state.pomoLogs.length;
+
+      const listEl = document.getElementById('pomo-history-list');
+      listEl.innerHTML = state.pomoLogs.slice(0, 15).map(l => `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-800 dark:text-slate-200 truncate">${escapeHtml(l.subject)}</p>
+            <p class="text-[10px] text-slate-400">${l.date} · ${l.time}</p>
+          </div>
+          <span class="font-bold text-indigo-600 dark:text-indigo-400 shrink-0">${l.minutes}m</span>
+        </div>
+      `).join('') || `<p class="text-xs text-slate-400 text-center py-4">No focus sessions logged yet.</p>`;
+    }
+
+    // =========================================================================
+    // NEW MODULE C: HABITS & 12-WEEK HEATMAP
+    // =========================================================================
+    function renderHabits() {
+      const today = getTodayKey();
+      const listEl = document.getElementById('habit-list');
+
+      listEl.innerHTML = state.habits.map((h, idx) => {
+        const doneToday = Boolean(h.logs && h.logs[today]);
+        let streak = 0;
+        let checkDate = today;
+        while (h.logs && h.logs[checkDate]) {
+          streak++;
+          checkDate = addDaysToKey(checkDate, -1);
+        }
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" data-habit-toggle="${idx}" ${doneToday ? 'checked' : ''} class="h-5 w-5 rounded border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-emerald-500 shrink-0" />
+              <span class="text-sm font-medium ${doneToday ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'} truncate">${escapeHtml(h.name)}</span>
+            </label>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-xs font-bold text-amber-500">🔥 ${streak}d</span>
+              <button type="button" data-habit-del="${idx}" class="text-slate-400 hover:text-rose-500 text-xs font-bold">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('') || `<p class="text-xs text-slate-400 text-center py-4">Add your first daily habit above.</p>`;
+
+      listEl.querySelectorAll('[data-habit-toggle]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const i = Number(e.target.dataset.habitToggle);
+          if (!state.habits[i].logs) state.habits[i].logs = {};
+          if (e.target.checked) state.habits[i].logs[today] = true;
+          else delete state.habits[i].logs[today];
+          saveState();
+          renderHabits();
+        });
+      });
+
+      listEl.querySelectorAll('[data-habit-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.habits.splice(Number(btn.dataset.habitDel), 1);
+          saveState();
+          renderHabits();
+          showToast('Habit removed.');
+        });
+      });
+
+      // Render 84-day (12-week) Heatmap
+      const hmEl = document.getElementById('habit-heatmap');
+      const cells = [];
+      for (let i = 83; i >= 0; i--) {
+        const dk = addDaysToKey(today, -i);
+        let score = 0;
+        state.habits.forEach(h => { if (h.logs && h.logs[dk]) score += 1; });
+        if (state.pomoLogs.some(l => l.date === dk)) score += 1;
+        if (state.dailyHistory[dk] && state.dailyHistory[dk].streakLocked) score += 2;
+
+        let colorCls = 'bg-slate-200 dark:bg-slate-800';
+        if (score >= 4) colorCls = 'bg-emerald-700 dark:bg-emerald-400';
+        else if (score >= 2) colorCls = 'bg-emerald-500 dark:bg-emerald-600';
+        else if (score >= 1) colorCls = 'bg-emerald-300 dark:bg-emerald-900';
+
+        cells.push(`<div title="${dk}: activity score ${score}" class="w-4 h-4 rounded-sm ${colorCls} transition"></div>`);
+      }
+      hmEl.innerHTML = cells.join('');
+    }
+
+    // =========================================================================
+    // NEW MODULE D: MOCK TEST ERROR ANALYTICS
+    // =========================================================================
+    function renderMocks() {
+      const count = state.mocks.length;
+      document.getElementById('mock-stat-count').textContent = count;
+
+      const avgPct = count
+        ? (state.mocks.reduce((a, m) => a + (m.max > 0 ? (m.score / m.max) * 100 : 0), 0) / count).toFixed(1)
+        : 0;
+      document.getElementById('mock-stat-avg').textContent = `${avgPct}%`;
+
+      let totR = 0, totW = 0;
+      const errCounts = { 'Conceptual Gap': 0, 'Factual Error': 0, 'Silly Mistake': 0, 'Time Management': 0 };
+      state.mocks.forEach(m => {
+        totR += Number(m.right) || 0;
+        totW += Number(m.wrong) || 0;
+        if (errCounts[m.errType] !== undefined) errCounts[m.errType]++;
+      });
+      const acc = (totR + totW) > 0 ? `${Math.round((totR / (totR + totW)) * 100)}%` : '--%';
+      document.getElementById('mock-stat-acc').textContent = acc;
+
+      const errBarsEl = document.getElementById('mock-error-bars');
+      const maxErr = Math.max(...Object.values(errCounts), 1);
+      errBarsEl.innerHTML = Object.entries(errCounts).map(([label, val]) => {
+        const w = Math.round((val / maxErr) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-slate-700 dark:text-slate-300">${label}</span>
+              <span class="font-bold text-slate-500 dark:text-slate-400">${val} tests</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-rose-500 rounded-full progress-fill" style="width:${val ? w : 0}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const listEl = document.getElementById('mock-list');
+      listEl.innerHTML = state.mocks.map((m, idx) => {
+        const pct = m.max > 0 ? ((m.score / m.max) * 100).toFixed(1) : '0.0';
+        const qAcc = (Number(m.right) + Number(m.wrong)) > 0
+          ? `${Math.round((Number(m.right) / (Number(m.right) + Number(m.wrong))) * 100)}% acc`
+          : '';
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(m.name)}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">${m.type}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">${m.errType}</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${m.date || ''} ${qAcc ? `· ${qAcc}` : ''}</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                <p class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">${m.score} / ${m.max}</p>
+                <p class="text-[11px] font-semibold text-slate-500">${pct}%</p>
+              </div>
+              <button type="button" data-del-mock="${idx}" class="text-slate-400 hover:text-rose-500 text-xs font-bold px-2 py-1">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="text-center py-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-xs text-slate-500">No mock tests logged yet.</div>`;
+
+      listEl.querySelectorAll('[data-del-mock]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mocks.splice(Number(btn.dataset.delMock), 1);
+          saveState();
+          renderMocks();
+          renderDashboard();
+          showToast('Mock test removed.');
+        });
+      });
     }
 
     // =========================================================================
@@ -1723,8 +2229,7 @@
 
       container.querySelectorAll('[data-slot-title]').forEach(inp => {
         inp.addEventListener('input', (e) => {
-          const idx = Number(e.target.dataset.slotTitle);
-          state.dailySlots.slots[idx].title = e.target.value;
+          state.dailySlots.slots[Number(e.target.dataset.slotTitle)].title = e.target.value;
           syncTodayToHistory(false);
           saveState();
           renderDailyHistory();
@@ -1733,8 +2238,7 @@
 
       container.querySelectorAll('[data-slot-sub]').forEach(inp => {
         inp.addEventListener('input', (e) => {
-          const idx = Number(e.target.dataset.slotSub);
-          state.dailySlots.slots[idx].subtitle = e.target.value;
+          state.dailySlots.slots[Number(e.target.dataset.slotSub)].subtitle = e.target.value;
           syncTodayToHistory(false);
           saveState();
           renderDailyHistory();
@@ -1743,8 +2247,7 @@
 
       container.querySelectorAll('[data-slot-text]').forEach(inp => {
         inp.addEventListener('input', (e) => {
-          const idx = Number(e.target.dataset.slotText);
-          state.dailySlots.slots[idx].text = e.target.value;
+          state.dailySlots.slots[Number(e.target.dataset.slotText)].text = e.target.value;
           syncTodayToHistory(false);
           saveState();
           renderDailyHistory();
@@ -1753,8 +2256,7 @@
 
       container.querySelectorAll('[data-slot-check]').forEach(cb => {
         cb.addEventListener('change', (e) => {
-          const idx = Number(e.target.dataset.slotCheck);
-          state.dailySlots.slots[idx].done = e.target.checked;
+          state.dailySlots.slots[Number(e.target.dataset.slotCheck)].done = e.target.checked;
           syncTodayToHistory(false);
           saveState();
           renderDailySlots();
@@ -1765,8 +2267,7 @@
 
       container.querySelectorAll('[data-del-slot]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.delSlot);
-          state.dailySlots.slots.splice(idx, 1);
+          state.dailySlots.slots.splice(Number(btn.dataset.delSlot), 1);
           syncTodayToHistory(false);
           saveState();
           renderDailySlots();
@@ -1888,6 +2389,20 @@
         ? `Logged today (${today})`
         : state.lastStreakDate ? `Last: ${state.lastStreakDate}` : 'Not logged today';
 
+      // Mini cards
+      const todayMins = state.pomoLogs.filter(l => l.date === today).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+      document.getElementById('dash-focus-mins').textContent = `${todayMins} min`;
+
+      let dueCount = 0;
+      Object.values(state.items).forEach(d => {
+        if ((d.rev || 0) > 0 && d.nextRevDate && d.nextRevDate <= today) dueCount++;
+      });
+      document.getElementById('dash-due-revs').textContent = `${dueCount} ${dueCount === 1 ? 'topic' : 'topics'}`;
+
+      let totR = 0, totW = 0;
+      state.mocks.forEach(m => { totR += Number(m.right) || 0; totW += Number(m.wrong) || 0; });
+      document.getElementById('dash-mock-acc').textContent = (totR + totW) > 0 ? `${Math.round((totR / (totR + totW)) * 100)}%` : '--%';
+
       renderDailySlots();
       updateSlotBadge();
       renderDailyHistory();
@@ -1948,7 +2463,7 @@
             <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-900/80 overflow-hidden shadow-sm">
               <button type="button" data-rev-dec="${item.id}" title="Decrease Revision" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">−</button>
               <span class="px-2 py-1 text-[11px] font-semibold tabular-nums text-sky-700 dark:text-sky-400 border-x border-slate-200 dark:border-slate-700/80">Rev: ${d.rev || 0}</span>
-              <button type="button" data-rev-inc="${item.id}" title="Increase Revision" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-emerald-600 dark:text-emerald-400 transition">+</button>
+              <button type="button" data-rev-inc="${item.id}" title="Increase Revision (Auto-schedules Spaced Repetition)" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-800 text-emerald-600 dark:text-emerald-400 transition">+</button>
               <button type="button" data-rev-reset="${item.id}" title="Reset Revision to 0" class="px-2 py-1 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-500 dark:text-rose-400 border-l border-slate-200 dark:border-slate-700/80 transition">↺</button>
             </div>
           `;
@@ -1968,7 +2483,7 @@
                 <input type="checkbox" data-check-id="${item.id}" ${d.status === 'mastered' ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-emerald-500 focus:ring-emerald-500 cursor-pointer shrink-0" />
                 <div class="min-w-0">
                   <p class="text-sm leading-snug ${d.status === 'mastered' ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200'}">${item.text}</p>
-                  ${d.rev > 0 && d.lastRev ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Last revised: ${d.lastRev}</p>` : ''}
+                  ${d.rev > 0 && d.lastRev ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Last revised: ${d.lastRev} ${d.nextRevDate ? `· Next due: ${d.nextRevDate}` : ''}</p>` : ''}
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 pl-6 lg:pl-0 shrink-0">
@@ -2046,7 +2561,7 @@
           const d = getItemData(btn.dataset.revDec);
           const next = Math.max(0, (d.rev || 0) - 1);
           d.rev = next;
-          if (next === 0) d.lastRev = '';
+          if (next === 0) { d.lastRev = ''; d.nextRevDate = ''; }
           saveState();
           renderSyllabus();
         });
@@ -2054,12 +2569,9 @@
 
       list.querySelectorAll('[data-rev-inc]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const d = getItemData(btn.dataset.revInc);
-          d.rev = (d.rev || 0) + 1;
-          d.lastRev = new Date().toLocaleDateString('en-GB');
-          saveState();
+          logRevision(btn.dataset.revInc);
           renderSyllabus();
-          showToast(`Revision #${d.rev} logged!`);
+          renderDashboard();
         });
       });
 
@@ -2068,6 +2580,7 @@
           const d = getItemData(btn.dataset.revReset);
           d.rev = 0;
           d.lastRev = '';
+          d.nextRevDate = '';
           saveState();
           renderSyllabus();
           showToast('Revision count reset to 0.');
@@ -2176,6 +2689,7 @@
         'UPSC CSE 2030 Command Center — Progress Report',
         `Candidate: Nikhilesh Kumar Singh | IAS 1st Pref | Maths ${t.maths}+ | GS+Essay ${t.gs}+ | Target CGPA ${Number(t.cgpa).toFixed(2)}`,
         `Date: ${new Date().toLocaleDateString('en-IN')} | Streak: ${state.streak} days | Overall CGPA (${state.sgpaMode}): ${cgpa.toFixed(2)}`,
+        `Focus Sessions Logged: ${state.pomoLogs.length} | Mock Tests Logged: ${state.mocks.length}`,
         '------------------------------------------------------------'
       ];
       ['p1', 'p2', 'gs', 'csat'].forEach(key => {
@@ -2360,6 +2874,96 @@
       });
       document.querySelectorAll('.jump-btn').forEach(btn => {
         btn.addEventListener('click', () => switchNav(btn.dataset.jump));
+      });
+
+      // Pomodoro bindings
+      document.querySelectorAll('.pomo-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          clearInterval(pomoTimer);
+          pomoRunning = false;
+          document.getElementById('pomo-start-btn').textContent = '▶ Start';
+          pomoDurationMin = Number(btn.dataset.pomoMin);
+          pomoRemainingSec = pomoDurationMin * 60;
+          document.querySelectorAll('.pomo-mode-btn').forEach(b => {
+            b.className = b === btn
+              ? 'pomo-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm'
+              : 'pomo-mode-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+          });
+          updatePomoDisplay();
+        });
+      });
+
+      document.getElementById('pomo-start-btn').addEventListener('click', (e) => {
+        if (pomoRunning) {
+          clearInterval(pomoTimer);
+          pomoRunning = false;
+          e.target.textContent = '▶ Resume';
+        } else {
+          pomoRunning = true;
+          e.target.textContent = '⏸ Pause';
+          pomoTimer = setInterval(() => {
+            if (pomoRemainingSec > 0) {
+              pomoRemainingSec--;
+              updatePomoDisplay();
+            } else {
+              clearInterval(pomoTimer);
+              pomoRunning = false;
+              document.getElementById('pomo-start-btn').textContent = '▶ Start';
+              logPomoSession(pomoDurationMin);
+              pomoRemainingSec = pomoDurationMin * 60;
+              updatePomoDisplay();
+            }
+          }, 1000);
+        }
+      });
+
+      document.getElementById('pomo-reset-btn').addEventListener('click', () => {
+        clearInterval(pomoTimer);
+        pomoRunning = false;
+        document.getElementById('pomo-start-btn').textContent = '▶ Start';
+        pomoRemainingSec = pomoDurationMin * 60;
+        updatePomoDisplay();
+      });
+
+      document.getElementById('pomo-log-btn').addEventListener('click', () => {
+        logPomoSession(pomoDurationMin);
+      });
+
+      // Habits form
+      document.getElementById('habit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('habit-input');
+        const name = inp.value.trim();
+        if (!name) return;
+        state.habits.push({ id: `hab-${Date.now()}`, name, logs: {} });
+        saveState();
+        inp.value = '';
+        renderHabits();
+        showToast('Habit added!');
+      });
+
+      // Mock Tests form
+      document.getElementById('mock-date').value = getTodayKey();
+      document.getElementById('mock-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.mocks.unshift({
+          id: `mock-${Date.now()}`,
+          name: document.getElementById('mock-name').value.trim(),
+          type: document.getElementById('mock-type').value,
+          score: Number(document.getElementById('mock-score').value) || 0,
+          max: Number(document.getElementById('mock-max').value) || 200,
+          date: document.getElementById('mock-date').value || getTodayKey(),
+          right: Number(document.getElementById('mock-right').value) || 0,
+          wrong: Number(document.getElementById('mock-wrong').value) || 0,
+          errType: document.getElementById('mock-err-type').value
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('mock-max').value = 200;
+        document.getElementById('mock-date').value = getTodayKey();
+        renderMocks();
+        renderDashboard();
+        showToast('Mock test logged!');
       });
 
       document.getElementById('wt-sort-btn').addEventListener('click', (e) => {
@@ -2556,6 +3160,9 @@
                 slots: normalizeSlotsFromParsed(parsed.dailySlots)
               },
               dailyHistory: (parsed.dailyHistory && typeof parsed.dailyHistory === 'object') ? parsed.dailyHistory : {},
+              habits: Array.isArray(parsed.habits) && parsed.habits.length ? parsed.habits : createDefaultHabits(),
+              pomoLogs: Array.isArray(parsed.pomoLogs) ? parsed.pomoLogs : [],
+              mocks: Array.isArray(parsed.mocks) ? parsed.mocks : [],
               targets: { ...DEFAULT_TARGETS, ...(parsed.targets || {}) },
               items: parsed.items || {},
               collapsed: parsed.collapsed || {},
@@ -2569,6 +3176,10 @@
             renderTargetInputs();
             renderDashboard();
             renderSyllabus();
+            renderRevisions();
+            renderFocus();
+            renderHabits();
+            renderMocks();
             renderWeightage();
             renderSGPA();
             renderErrors();
@@ -2595,11 +3206,13 @@
         Object.keys(state.items).forEach(id => {
           state.items[id].rev = 0;
           state.items[id].lastRev = '';
+          state.items[id].nextRevDate = '';
         });
         saveState();
         revModal.classList.add('hidden');
         revModal.classList.remove('flex');
         renderSyllabus();
+        renderRevisions();
         showToast('All revision counts reset to 0.');
       });
 
@@ -2618,6 +3231,9 @@
           items: {}, collapsed: {}, streak: 0, lastStreakDate: '',
           dailySlots: { date: getTodayKey(), slots: createDefaultSlots() },
           dailyHistory: {},
+          habits: createDefaultHabits(),
+          pomoLogs: [],
+          mocks: [],
           targets: { ...DEFAULT_TARGETS },
           sgpaMode: 'avg3',
           activeSem: 'sem1',
@@ -2633,6 +3249,10 @@
         renderTargetInputs();
         renderDashboard();
         renderSyllabus();
+        renderRevisions();
+        renderFocus();
+        renderHabits();
+        renderMocks();
         renderWeightage();
         renderSGPA();
         renderErrors();
